@@ -10,7 +10,7 @@ from loguru import logger
 
 from app.config.path_conf import LOG_DIR
 from app.config.setting import settings
-from app.corelibs.local import g
+from app.shared.context import g
 from app.utils.common import get_str_uuid
 
 _logger_handlers: list[int] = []

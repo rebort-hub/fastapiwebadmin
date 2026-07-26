@@ -3,7 +3,7 @@ from sqlalchemy import Column, Integer, String, select
 from sqlalchemy.orm import aliased
 
 from app.api.v1.system.lookup.schema import LookupQuery, LookupValueQuery
-from app.models.base import Base
+from app.orm.base import Base
 
 
 class Lookup(Base):

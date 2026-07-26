@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from sqlalchemy import Column, Integer, String, Text
 
-from app.models.base import Base
+from app.orm.base import Base
 
 
 class ProjectInfo(Base):

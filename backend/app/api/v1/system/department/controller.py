@@ -3,7 +3,7 @@
 from fastapi import Depends
 
 from app.core.dependencies import AuthPermission
-from app.corelibs.custom_router import APIRouter
+from app.shared.router import APIRouter
 from app.api.v1.system.department.schema import DepartmentIn, DepartmentDel
 from app.api.v1.system.department.service import DepartmentService
 from app.utils.response import HttpResponse

@@ -3,7 +3,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import aliased
 
-from app.corelibs.codes import CodeEnum
+from app.shared.constants.codes import CodeEnum
 from app.plugin.fea_project.project.model import ProjectInfo, ModuleInfo
 from app.api.v1.system.user.model import User
 from app.plugin.fea_project.project.schema import ProjectIn, ProjectQuery, ProjectDel

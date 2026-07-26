@@ -3,7 +3,7 @@ import typing
 
 from pydantic import BaseModel, Field
 
-from app.common.schema import BaseSchema
+from app.shared.schemas import BaseSchema
 
 
 class OperationLogQuery(BaseSchema):

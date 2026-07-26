@@ -5,8 +5,8 @@ from sqlalchemy import text
 
 from app.config.setting import settings
 from app.core.logger import log
-from app.db.sqlalchemy import engine
-from app.models.base import Base, DeclarativeRoot
+from app.infrastructure.db.sqlalchemy import engine
+from app.orm.base import Base, DeclarativeRoot
 from app.utils.import_util import ImportUtil
 
 

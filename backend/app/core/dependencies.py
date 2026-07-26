@@ -6,7 +6,7 @@ import typing
 from app.api.v1.system.user.model import User
 from app.core.data_scope import set_data_scope_enabled
 from app.core.permission import PermissionService
-from app.exceptions.exceptions import AccessTokenFail, PermissionNotEnough
+from app.shared.exceptions import AccessTokenFail, PermissionNotEnough
 from app.utils.current_user import current_user
 
 

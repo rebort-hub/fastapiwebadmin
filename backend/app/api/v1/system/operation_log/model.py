@@ -2,7 +2,7 @@
 from sqlalchemy import Column, Integer, String, Text, select
 
 from app.api.v1.system.operation_log.schema import OperationLogQuery
-from app.models.base import Base
+from app.orm.base import Base
 
 
 class OperationLog(Base):

@@ -1,6 +1,6 @@
 import typing
-from app.corelibs.codes import CodeEnum
-from app.exceptions.exceptions import ParameterError
+from app.shared.constants.codes import CodeEnum
+from app.shared.exceptions import ParameterError
 from app.api.v1.system.lookup.model import Lookup, LookupValue
 from app.api.v1.system.lookup.schema import LookupIn, LookupValueIn, LookupQuery, LookupId, LookupValueQuery
 

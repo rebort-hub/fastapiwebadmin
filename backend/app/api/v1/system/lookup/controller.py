@@ -1,4 +1,4 @@
-from app.corelibs.custom_router import APIRouter
+from app.shared.router import APIRouter
 from app.api.v1.system.lookup.schema import LookupIn, LookupValueQuery, LookupValueIn, LookupQuery, LookupId
 from app.api.v1.system.lookup.service import LookupValueService, LookupService
 from app.utils.response import HttpResponse

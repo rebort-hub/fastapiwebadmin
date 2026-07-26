@@ -7,7 +7,7 @@ from typing import Annotated
 import uvicorn
 from fastapi import FastAPI
 
-from app.common.enums import EnvironmentEnum
+from app.shared.enums import EnvironmentEnum
 
 
 def create_app() -> FastAPI:

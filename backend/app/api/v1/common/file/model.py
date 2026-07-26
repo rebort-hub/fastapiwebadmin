@@ -2,7 +2,7 @@
 from sqlalchemy import Column, Integer, String, Text, select
 
 from app.api.v1.common.file.schema import FileQuery
-from app.models.base import Base
+from app.orm.base import Base
 
 
 class FileInfo(Base):
@@ -37,7 +37,7 @@ class FileInfo(Base):
     async def statistics(cls) -> dict:
         from sqlalchemy import func
 
-        from app.db.sqlalchemy import async_session
+        from app.infrastructure.db.sqlalchemy import async_session
 
         async with async_session() as session:
             total = await session.scalar(

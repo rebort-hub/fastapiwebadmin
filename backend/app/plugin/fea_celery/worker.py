@@ -11,7 +11,7 @@ from celery.worker.request import Request
 
 from app.config.setting import settings
 from app.core.logger import InterceptHandler, logger
-from app.corelibs.local import g
+from app.shared.context import g
 from app.utils.async_converter import AsyncIOPool
 
 

@@ -11,7 +11,7 @@ from urllib.parse import quote_plus
 from pydantic import AnyHttpUrl, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.common.enums import EnvironmentEnum
+from app.shared.enums import EnvironmentEnum
 from app.config.path_conf import BASE_DIR, ENV_DIR, FILES_DIR, LOG_DIR, STATIC_DIR
 
 project_desc = """

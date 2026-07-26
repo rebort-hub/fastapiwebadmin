@@ -6,7 +6,7 @@ from sqlalchemy import BigInteger, Column, Integer, JSON, String, Text, delete, 
 from sqlalchemy.orm import aliased
 
 from app.api.v1.system.user.schema import UserQuery
-from app.models.base import AssociationBase, Base
+from app.orm.base import AssociationBase, Base
 
 
 class User(Base):

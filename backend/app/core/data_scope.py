@@ -16,7 +16,7 @@ from app.api.v1.system.roles.model import RoleDept
 from app.api.v1.system.user.model import UserRole
 from app.api.v1.system.user.model import User
 from app.core.permission import PermissionService
-from app.exceptions.exceptions import AccessTokenFail
+from app.shared.exceptions import AccessTokenFail
 from app.utils.current_user import current_user
 from app.utils.dept_tree import collect_dept_descendants
 

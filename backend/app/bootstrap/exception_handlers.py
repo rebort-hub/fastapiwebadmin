@@ -11,8 +11,8 @@ from sqlalchemy.exc import IntegrityError, ProgrammingError
 from sqlalchemy.orm.exc import UnmappedInstanceError
 from starlette.requests import Request
 
-from app.corelibs.codes import CodeEnum
-from app.exceptions.exceptions import IpError, ErrorUser, UserNotExist, SetRedis, AccessTokenFail, IdNotExist, \
+from app.shared.constants.codes import CodeEnum
+from app.shared.exceptions import IpError, ErrorUser, UserNotExist, SetRedis, AccessTokenFail, IdNotExist, \
     ParameterError, PermissionNotEnough
 from app.utils.response import HttpResponse
 

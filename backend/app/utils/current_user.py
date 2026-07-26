@@ -2,9 +2,9 @@
 # @author: rebort
 import typing
 
-from app.corelibs.consts import TEST_USER_INFO
-from app.db import redis_pool
-from app.exceptions.exceptions import AccessTokenFail
+from app.shared.constants.consts import TEST_USER_INFO
+from app.infrastructure.db import redis_pool
+from app.shared.exceptions import AccessTokenFail
 from app.utils.context import AccessToken
 
 

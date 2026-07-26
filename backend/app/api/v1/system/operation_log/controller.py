@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from app.corelibs.custom_router import APIRouter
+from app.shared.router import APIRouter
 from app.utils.response import HttpResponse
 
 from .schema import OperationLogQuery

@@ -3,7 +3,7 @@ import typing
 
 from sqlalchemy import Column, Integer, String, select, update
 
-from app.models.base import Base
+from app.orm.base import Base
 
 
 class Menu(Base):

@@ -4,8 +4,8 @@ from fastapi import Depends
 from fastapi.requests import Request
 
 from app.core.dependencies import AuthPermission
-from app.corelibs.codes import CodeEnum
-from app.corelibs.custom_router import APIRouter
+from app.shared.constants.codes import CodeEnum
+from app.shared.router import APIRouter
 from app.api.v1.system.user.schema import UserLogin, UserQuery, UserIn, UserResetPwd, UserDel, UserUpdateAvatar
 from app.api.v1.system.user.service import UserService
 from app.utils.response import HttpResponse

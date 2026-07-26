@@ -3,7 +3,7 @@
 from fastapi import Depends
 
 from app.core.dependencies import AuthPermission
-from app.corelibs.custom_router import APIRouter
+from app.shared.router import APIRouter
 from app.plugin.fea_project.project.schema import ProjectQuery, ProjectIn, ProjectDel
 from app.plugin.fea_project.project.service import ProjectService
 from app.utils.response import HttpResponse

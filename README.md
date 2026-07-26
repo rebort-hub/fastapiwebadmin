@@ -59,15 +59,14 @@ fastapiwebadmin/
 │   ├── app/
 │   │   ├── api/v1/          # 系统 API（controller / service / schema / model）
 │   │   ├── plugin/          # 业务插件（fea_project、fea_celery 等）
-│   │   ├── models/          # 仅 base.py 公共 ORM 基类
-│   │   ├── core/            # 日志、建表、插件发现
+│   │   ├── orm/             # 仅 base.py 公共 ORM 基类
+│   │   ├── shared/          # 跨模块共享：常量、异常、Schema、枚举、路由
+│   │   ├── infrastructure/  # 持久化 / Redis / 建表
+│   │   ├── bootstrap/       # 启动装配：异常处理、限流器
+│   │   ├── core/            # 横切能力：权限、依赖、日志、插件发现
 │   │   ├── config/          # setting.py / path_conf.py
 │   │   ├── scripts/         # init_app.py、initialize.py
-│   │   ├── alembic/         # 迁移脚本
-│   │   ├── db/              # 数据库 / Redis 连接
-│   │   ├── common/          # 枚举、公共 Schema、响应模型
-│   │   ├── corelibs/        # 路由封装、错误码、上下文 g
-│   │   └── init/            # 异常处理、限流器
+│   │   └── alembic/         # 迁移脚本
 │   ├── run_win.bat          # Windows 开发菜单
 │   └── run_linux.sh         # Linux 开发脚本
 │
@@ -138,7 +137,7 @@ app/plugin/fea_project/project/
 
 ### 2. 严格四层
 
-除 `app/models/base.py` 公共基类外，**所有业务定义必须在模块目录内完成**，禁止集中到 `system_models.py` 等共享文件。
+除 `app/orm/base.py` 公共基类外，**所有业务定义必须在模块目录内完成**，禁止集中到 `system_models.py` 等共享文件。
 
 ```
 <module>/
@@ -152,9 +151,9 @@ app/plugin/fea_project/project/
 
 | 路径 | 内容 |
 |------|------|
-| `app/models/base.py` | ORM 声明基类 `Base` |
-| `app/common/schema.py` | Pydantic 基类 `BaseSchema` |
-| `app/common/response.py` | 统一响应模型 |
+| `app/orm/base.py` | ORM 声明基类 `Base` |
+| `app/shared/schemas/` | Pydantic 基类 `BaseSchema` |
+| `app/shared/response.py` | 统一响应模型 |
 | `app/config/` | 配置 |
 
 ### 3. 例外模块（允许不足四层）
@@ -173,7 +172,8 @@ app/plugin/fea_project/project/
 | `app/api/v1/system/<module>/` | 系统内置模块（用户、角色、菜单…） |
 | `app/api/v1/common/<module>/` | 公共能力（文件、健康检查） |
 | `app/plugin/fea_<name>/<module>/` | 业务插件模块 |
-| `app/common/` | 跨模块公共：`BaseSchema`、响应模型、枚举 |
+| `app/shared/` | 跨模块共享：`BaseSchema`、响应模型、枚举、异常、常量 |
+| `app/infrastructure/db/` | 数据库 / Redis / 建表 |
 | `app/config/setting.py` | 唯一配置入口 |
 
 **禁止：**
@@ -243,7 +243,7 @@ cp backend/env/.env.prod.example backend/env/.env.prod
 
 - Python 3.10+，函数与公共方法加类型注解
 - 遵循 PEP 8
-- Schema 继承 `app.common.schema.BaseSchema`
+- Schema 继承 `app.shared.schemas.BaseSchema`
 - API 响应统一走 `app.utils.response.HttpResponse`
 
 ---
@@ -367,7 +367,7 @@ AUTO_SEED_DATA = False
 
 ### 日常模型变更流程
 
-1. **修改 ORM 模型**（`app/models/`）
+1. **修改 ORM 模型**（各业务模块 `model.py`，基类在 `app/orm/`）
 2. **生成迁移脚本**
 
 ```bash

@@ -2,7 +2,7 @@
 from sqlalchemy import Column, DateTime, Index, Integer, String, select
 from sqlalchemy.orm import aliased
 from app.api.v1.system.login_record.schema import LoginRecordQuery
-from app.models.base import Base
+from app.orm.base import Base
 
 
 class UserLoginRecord(Base):

@@ -5,8 +5,8 @@ from fastapi import Query, Request
 from fastapi.responses import RedirectResponse
 
 from app.config.setting import settings
-from app.corelibs.custom_router import APIRouter
-from app.db import redis_pool
+from app.shared.router import APIRouter
+from app.infrastructure.db import redis_pool
 from app.utils.response import HttpResponse
 
 from .schema import EmailCodeIn, ForgetPasswordIn, RegisterIn

@@ -2,7 +2,7 @@ from fastapi import File, Query, UploadFile
 
 from app.api.v1.common.file.schema import FileId, FileIdList, FileQuery
 from app.api.v1.common.file.service import FileService
-from app.corelibs.custom_router import APIRouter
+from app.shared.router import APIRouter
 from app.utils.response import HttpResponse
 
 FileRouter = APIRouter(prefix="/file", tags=["文件管理"])

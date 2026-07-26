@@ -6,7 +6,7 @@ from pathlib import Path
 import pymysql
 
 from app.config.setting import settings
-from app.core.database import create_tables, table_is_empty
+from app.infrastructure.db.database import create_tables, table_is_empty
 from app.core.logger import log
 
 
@@ -271,7 +271,7 @@ class InitializeData:
     @staticmethod
     async def reset_db() -> None:
         """删表重建并导入种子（CLI reset 使用）。"""
-        from app.core.database import drop_tables
+        from app.infrastructure.db.database import drop_tables
 
         await drop_tables()
         initializer = InitializeData()

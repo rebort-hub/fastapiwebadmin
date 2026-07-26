@@ -3,7 +3,7 @@ import typing
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.common.schema import BaseSchema
+from app.shared.schemas import BaseSchema
 
 
 DATA_SCOPE_LABELS = {

@@ -7,10 +7,10 @@ from datetime import datetime
 
 from loguru import logger
 
-from app.corelibs import g
-from app.corelibs.codes import CodeEnum
-from app.corelibs.consts import TEST_USER_INFO, CACHE_DAY
-from app.db import redis_pool
+from app.shared import g
+from app.shared.constants.codes import CodeEnum
+from app.shared.constants.consts import TEST_USER_INFO, CACHE_DAY
+from app.infrastructure.db import redis_pool
 from app.api.v1.system.menu.model import Menu
 from app.api.v1.system.user.model import User, UserRole
 from app.api.v1.system.login_record.model import UserLoginRecord

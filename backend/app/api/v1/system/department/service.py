@@ -2,7 +2,7 @@
 # @author: rebort
 from sqlalchemy import select
 from sqlalchemy.orm import aliased
-from app.corelibs.codes import CodeEnum
+from app.shared.constants.codes import CodeEnum
 from app.api.v1.system.department.model import Department
 from app.api.v1.system.user.model import User
 from app.api.v1.system.department.schema import DepartmentIn, DepartmentDel

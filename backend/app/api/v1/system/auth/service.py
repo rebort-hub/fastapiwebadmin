@@ -14,9 +14,9 @@ from fastapi import Request
 from app.api.v1.system.user.model import User, UserRole
 from app.config.setting import settings
 from app.core.logger import log
-from app.corelibs.codes import CodeEnum
-from app.corelibs.consts import CAPTCHA_CODE
-from app.db import redis_pool
+from app.shared.constants.codes import CodeEnum
+from app.shared.constants.consts import CAPTCHA_CODE
+from app.infrastructure.db import redis_pool
 from app.utils.captcha_util import CaptchaUtil
 from app.utils.mail import EmailService
 from app.utils.security import hash_password

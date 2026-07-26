@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import DeclarativeBase, mapped_column, noload
 
 from app.utils.serialize import default_serialize
-from app.db.sqlalchemy import async_transaction
+from app.infrastructure.db.sqlalchemy import async_transaction
 from app.utils.context import AppTraceId, SQLAlchemySession, FastApiRequest
 
 T = typing.TypeVar("T", Select, "Query[Any]")

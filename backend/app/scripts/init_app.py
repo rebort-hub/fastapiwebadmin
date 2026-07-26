@@ -9,15 +9,15 @@ from fastapi.staticfiles import StaticFiles
 from loguru import logger
 from starlette.middleware.cors import CORSMiddleware
 
-from app.common.enums import EnvironmentEnum
+from app.shared.enums import EnvironmentEnum
 from app.config.setting import settings
 from app.core.discover import get_dynamic_router
-from app.corelibs import g
-from app.corelibs.consts import CACHE_DAY, TEST_USER_INFO
-from app.db import redis_pool
-from app.exceptions.exceptions import AccessTokenFail
-from app.init.exception import init_exception
-from app.init.limiter import init_limiter
+from app.shared import g
+from app.shared.constants.consts import CACHE_DAY, TEST_USER_INFO
+from app.infrastructure.db import redis_pool
+from app.shared.exceptions import AccessTokenFail
+from app.bootstrap.exception_handlers import init_exception
+from app.bootstrap.limiter import init_limiter
 from app.scripts.initialize import InitializeData
 from app.utils.common import get_str_uuid
 from app.utils.context import AccessToken

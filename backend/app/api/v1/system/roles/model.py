@@ -5,7 +5,7 @@ from sqlalchemy import Column, Integer, String, delete, insert, select
 from sqlalchemy.orm import aliased
 
 from app.api.v1.system.roles.schema import RoleQuery
-from app.models.base import AssociationBase, Base
+from app.orm.base import AssociationBase, Base
 
 
 class Roles(Base):

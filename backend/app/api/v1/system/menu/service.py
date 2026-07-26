@@ -3,8 +3,8 @@ import traceback
 from fastapi.encoders import jsonable_encoder
 from loguru import logger
 import typing
-from app.corelibs import g
-from app.corelibs.codes import CodeEnum
+from app.shared import g
+from app.shared.constants.codes import CodeEnum
 from app.api.v1.system.menu.model import Menu
 from app.api.v1.system.menu.schema import MenuIn, MenuDel, MenuViews
 from app.utils import current_user

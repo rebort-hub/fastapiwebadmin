@@ -6,7 +6,7 @@ from sqlalchemy import Boolean, Column, DateTime, Integer, String, insert, selec
 from sqlalchemy.orm import aliased
 
 from app.plugin.fea_project.project.model import ModuleInfo, ProjectInfo
-from app.models.base import Base
+from app.orm.base import Base
 from app.api.v1.system.user.model import User
 
 if TYPE_CHECKING:
