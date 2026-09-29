@@ -1,17 +1,17 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import typing
 
 from sqlalchemy import Column, Integer, String, delete, insert, select
 from sqlalchemy.orm import aliased
 
 from app.api.v1.system.roles.schema import RoleQuery
-from app.orm.base import AssociationBase, Base
+from app.models.base import AssociationBase, Base
 
 
 class Roles(Base):
     """角色表"""
 
-    __tablename__ = "roles"
+    __tablename__ = "sys_role"
 
     name = Column(String(64), nullable=True, comment="角色名称", index=True)
     role_type = Column(Integer, nullable=False, comment="权限类型，10菜单权限，20用户组权限", index=True, default=10)
@@ -30,7 +30,7 @@ class Roles(Base):
         from app.api.v1.system.department.model import Department
         from app.api.v1.system.user.model import User
 
-        q = [cls.enabled_flag == 1]
+        q = [cls.enabled_flag.is_(True)]
         if params.id:
             q.append(cls.id == params.id)
         if params.name:
@@ -66,7 +66,7 @@ class Roles(Base):
 
     @classmethod
     async def get_roles_by_ids(cls, ids: typing.List, role_type=None):
-        q = [cls.enabled_flag == 1, cls.id.in_(ids)]
+        q = [cls.enabled_flag.is_(True), cls.id.in_(ids)]
         if role_type:
             q.append(cls.role_type == role_type)
         else:
@@ -76,7 +76,7 @@ class Roles(Base):
 
     @classmethod
     async def get_roles_by_name(cls, name, role_type=None):
-        q = [cls.name == name, cls.enabled_flag == 1]
+        q = [cls.name == name, cls.enabled_flag.is_(True)]
         if role_type:
             q.append(cls.role_type == role_type)
         else:
@@ -86,9 +86,9 @@ class Roles(Base):
 
 
 class RoleMenu(AssociationBase):
-    """角色-菜单关联表 role_menus"""
+    """角色-菜单关联表 sys_role_menu"""
 
-    __tablename__ = "role_menus"
+    __tablename__ = "sys_role_menu"
 
     role_id = Column(Integer, primary_key=True, comment="角色ID")
     menu_id = Column(Integer, primary_key=True, comment="菜单ID", index=True)
@@ -144,7 +144,7 @@ class RoleMenu(AssociationBase):
             for menu_id in menu_ids:
                 try:
                     cursor.execute(
-                        "INSERT IGNORE INTO role_menus (role_id, menu_id) VALUES (%s, %s)",
+                        "INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES (%s, %s)",
                         (role_id, menu_id),
                     )
                     count += 1
@@ -154,9 +154,9 @@ class RoleMenu(AssociationBase):
 
 
 class RoleDept(AssociationBase):
-    """角色-部门关联表 role_depts（自定义数据权限）"""
+    """角色-部门关联表 sys_role_dept（自定义数据权限）"""
 
-    __tablename__ = "role_depts"
+    __tablename__ = "sys_role_dept"
 
     role_id = Column(Integer, primary_key=True, comment="角色ID")
     dept_id = Column(Integer, primary_key=True, comment="部门ID")

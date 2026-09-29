@@ -1,8 +1,8 @@
 <template>
   <div class="system-menu-container app-container">
     <el-card>
-      <div class="system-menu-search mb15">
-        <el-input v-model="state.listQuery.name" placeholder="请输入菜单名称" style="max-width: 180px"></el-input>
+      <div class="list-page-toolbar">
+        <el-input v-model="state.listQuery.name" placeholder="请输入菜单名称"></el-input>
         <el-button type="primary" class="ml10" @click="getList">查询
         </el-button>
         <el-button type="success" class="ml10" @click="onOpenSaveOrUpdate('save', null)">新增
@@ -36,6 +36,7 @@ import {useMenuApi} from '/@/api/useSystemApi/menu';
 import {RouteRecordRaw} from 'vue-router';
 import {ElButton, ElMessage, ElMessageBox} from 'element-plus';
 import EditMenu from '/@/views/system/menu/EditMenu.vue';
+import { renderTableActions } from '/@/utils/tableRender';
 
 
 const EditRef = ref();
@@ -52,8 +53,8 @@ const state = reactive({
             }
           }, () => row.title),
     },
-    {key: 'path', label: '路由路径', width: '', align: 'left', show: true},
-    {key: 'component', label: '组件路径', width: '', align: 'left', show: true},
+    {key: 'path', label: '路由路径', minWidth: 140, align: 'left', show: true},
+    {key: 'component', label: '组件路径', minWidth: 160, align: 'left', show: true},
     {
       key: 'roles', 
       label: '权限标识', 
@@ -70,23 +71,18 @@ const state = reactive({
       }
     },
     {key: 'name', label: '路由名称', width: '', align: 'left', show: true},
-    {key: 'sort', label: '排序', width: '', align: 'left', show: true},
-    {key: 'menu_type', label: '类型', width: '', align: 'left', show: true}, {
-      label: '操作', columnType: 'string', fixed: 'right', align: 'center', width: '140',
-      render: (row: any) => h("div", null, [
-        h(ElButton, {
-          type: "primary",
-          onClick: () => {
-            onOpenSaveOrUpdate('update', row)
-          }
-        }, () => '编辑'),
-        h(ElButton, {
-          type: "danger",
-          onClick: () => {
-            deleted(row)
-          }
-        }, () => '删除')
-      ])
+    {key: 'sort', label: '排序', minWidth: 80, align: 'left', show: true},
+    {key: 'menu_type', label: '类型', minWidth: 80, align: 'left', show: true},
+    {
+      label: '操作',
+      fixed: 'right',
+      align: 'center',
+      minWidth: 160,
+      render: (row: any) =>
+        renderTableActions([
+          { label: '编辑', onClick: () => onOpenSaveOrUpdate('update', row) },
+          { label: '删除', type: 'danger', onClick: () => deleted(row) },
+        ]),
     },
   ],
   // list

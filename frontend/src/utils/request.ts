@@ -57,24 +57,26 @@ service.interceptors.response.use(
 			} else {
 				ElMessage.error(res.msg || '接口错误！');
 			}
-			return Promise.reject(service.interceptors.response);
+			return Promise.reject(res);
 		} else {
 			return response.data;
 		}
 	},
 	(error) => {
+		const res = error?.response?.data;
+		const msg = error?.msg || res?.msg || res?.message;
 		if (error.message.indexOf('timeout') != -1) {
 			ElMessage.error('网络超时');
 		} else if (error.message == 'Network Error') {
 			ElMessage.error('无法连接后端，请确认 backend 已启动（8100 端口）');
-		} else if (error.response?.data?.msg) {
-			ElMessage.error(error.response.data.msg);
+		} else if (msg) {
+			ElMessage.error(msg);
 		} else if (error.response?.statusText) {
 			ElMessage.error(error.response.statusText);
 		} else {
 			ElMessage.error(error.message || '接口请求失败');
 		}
-		return Promise.reject(error);
+		return Promise.reject(error?.msg ? error : res || error);
 	}
 );
 

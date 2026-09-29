@@ -240,20 +240,21 @@ onMounted(() => refreshAll());
 .stat-item {
   padding: 16px;
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--el-fill-color-light);
+  border: 1px solid var(--el-border-color-lighter);
   text-align: center;
 }
 
 .stat-value {
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--el-text-color-primary);
 }
 
 .stat-label {
   margin-top: 6px;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--el-text-color-secondary);
 }
 
 .toolbar {

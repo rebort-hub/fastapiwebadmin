@@ -2,7 +2,6 @@ import {RouteRecordRaw} from 'vue-router';
 import {useUserStore} from '/@/stores/user';
 import {useRequestOldRoutes} from '/@/stores/requestOldRoutes';
 import {Session} from '/@/utils/storage';
-import {NextLoading} from '/@/utils/loading';
 import {dynamicRoutes, notFoundAndNoPower} from '/@/router/route';
 import {formatFlatteningRoutes, formatTwoStageRoutes, router} from '/@/router';
 import {useRoutesList} from '/@/stores/routesList';
@@ -30,16 +29,13 @@ const dynamicViewsModules = Object.assign({}, {...layoutModules}, {...viewsModul
  * @method setFilterMenuAndCacheTagsViewRoutes 设置路由到 pinia routesList 中（已处理成多级嵌套路由）及缓存多级嵌套数组处理后的一维数组
  */
 export async function initBackEndControlRoutes() {
-	// 界面 loading 动画开始执行
-	if (window.nextLoading === undefined) NextLoading.start();
 	// 无 token 停止执行下一步
 	if (!Session.get('token')) return false;
-	// 触发初始化用户信息 pinia
-	await useUserStore().setUserInfos();
-	// 设置数据字典
-	await useLookupStore().setLookup();
-	// 获取路由菜单数据
-	const menuData = await useMenuInfo().getMenuData();
+	const [menuData] = await Promise.all([
+		useMenuInfo().getMenuData(),
+		useUserStore().setUserInfos(),
+		useLookupStore().setLookup(),
+	]);
 	// 无登录权限时，添加判断
 	// if (res.data.length <= 0) return Promise.resolve(true);
 	// 存储接口原始路由（未处理component），根据需求选择使用

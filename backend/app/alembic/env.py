@@ -8,7 +8,7 @@ from sqlalchemy import MetaData, engine_from_config, pool
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 from app.config.setting import get_settings
-from app.orm.base import Base, DeclarativeRoot
+from app.models.base import Base, DeclarativeRoot
 from app.utils.import_util import ImportUtil
 
 config = context.config

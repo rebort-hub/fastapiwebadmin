@@ -3,7 +3,7 @@
 import typing
 
 from app.shared.constants.consts import TEST_USER_INFO
-from app.infrastructure.db import redis_pool
+from app.database import redis_pool
 from app.shared.exceptions import AccessTokenFail
 from app.utils.context import AccessToken
 

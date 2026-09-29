@@ -1,14 +1,14 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 from sqlalchemy import Column, Integer, String, Text, select
 
 from app.api.v1.common.file.schema import FileQuery
-from app.orm.base import Base
+from app.models.base import Base
 
 
 class FileInfo(Base):
     """文件信息"""
 
-    __tablename__ = "file_info"
+    __tablename__ = "sys_file"
 
     id = Column(String(60), nullable=False, primary_key=True, autoincrement=False)
     name = Column(String(255), nullable=True, comment="存储的文件名")
@@ -25,7 +25,7 @@ class FileInfo(Base):
 
     @classmethod
     async def get_list(cls, params: FileQuery):
-        q = [cls.enabled_flag == 1]
+        q = [cls.enabled_flag.is_(True)]
         if params.name:
             q.append(cls.original_name.like(f"%{params.name}%"))
         if params.storage_type:
@@ -37,14 +37,14 @@ class FileInfo(Base):
     async def statistics(cls) -> dict:
         from sqlalchemy import func
 
-        from app.infrastructure.db.sqlalchemy import async_session
+        from app.database.sqlalchemy import async_session
 
         async with async_session() as session:
             total = await session.scalar(
-                select(func.count()).select_from(cls).where(cls.enabled_flag == 1)
+                select(func.count()).select_from(cls).where(cls.enabled_flag.is_(True))
             )
             size_rows = await session.execute(
-                select(cls.file_size).where(cls.enabled_flag == 1)
+                select(cls.file_size).where(cls.enabled_flag.is_(True))
             )
         total_size = 0
         for row in size_rows.scalars().all():

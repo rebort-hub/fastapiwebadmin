@@ -1,4 +1,4 @@
-import time
+﻿import time
 import typing
 from math import ceil
 
@@ -14,14 +14,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import DeclarativeBase, mapped_column, noload
 
 from app.utils.serialize import default_serialize
-from app.infrastructure.db.sqlalchemy import async_transaction
+from app.database.sqlalchemy import async_transaction
 from app.utils.context import AppTraceId, SQLAlchemySession, FastApiRequest
 
 T = typing.TypeVar("T", Select, "Query[Any]")
 
 
 class DeclarativeRoot(DeclarativeBase):
-    """ORM 元数据根（业务方法与 metadata）"""
+    """声明式模型元数据根（业务方法与 metadata）"""
 
     __abstract__ = True
     __table_args__ = {"mysql_charset": "utf8"}
@@ -38,7 +38,7 @@ class DeclarativeRoot(DeclarativeBase):
             return None
         q = []
         if hasattr(cls, "enabled_flag"):
-            q.append(cls.enabled_flag == 1)
+            q.append(cls.enabled_flag.is_(True))
         sql = select(cls).where(cls.id == id, *q)
         result = (await cls.execute(sql)).scalar()
         return result if not to_dict else cls.unwrap_scalars(result)
@@ -50,7 +50,7 @@ class DeclarativeRoot(DeclarativeBase):
         """
         q = []
         if hasattr(cls, "enabled_flag"):
-            q.append(cls.enabled_flag == 1)
+            q.append(cls.enabled_flag.is_(True))
         stmt = select(cls.get_table_columns()).where(*q)
         return await cls.get_result(stmt)
 
@@ -65,10 +65,18 @@ class DeclarativeRoot(DeclarativeBase):
             raise ValueError("更新参数错误！")
         params = await cls.handle_params(params)
         id = params.get("id", None)
-        exist_data = await cls.get(id)
-        if exist_data:
-            result = await cls.update(params, to_dict=to_dict)
+        if id:
+            exist_data = await cls.get(id)
+            if exist_data:
+                result = await cls.update(params, to_dict=to_dict)
+            else:
+                # 指定 id 但无有效记录（含已逻辑删除），按新增处理并避免主键冲突
+                params = dict(params)
+                params.pop("id", None)
+                result = await cls.create(params, to_dict=to_dict)
         else:
+            params = dict(params)
+            params.pop("id", None)
             result = await cls.create(params, to_dict=to_dict)
 
         return result
@@ -84,6 +92,14 @@ class DeclarativeRoot(DeclarativeBase):
         if not isinstance(params, dict):
             raise ValueError("参数错误")
         params = await cls.handle_params(params)
+        params = dict(params)
+        pk_columns = list(cls.__table__.primary_key.columns)
+        if len(pk_columns) == 1 and pk_columns[0].autoincrement is not False:
+            params.pop("id", None)
+        elif not params.get("id"):
+            raise ValueError("id不能为空")
+        if hasattr(cls, "enabled_flag") and "enabled_flag" not in params:
+            params["enabled_flag"] = True
         stmt = insert(cls).values(**params)
         result = await cls.execute(stmt)
         (primary_key,) = result.inserted_primary_key
@@ -126,6 +142,11 @@ class DeclarativeRoot(DeclarativeBase):
         :return: 过滤好的参数
         """
         if isinstance(params, dict):
+            if params.get("id") in (None, "", 0, "0"):
+                params = dict(params)
+                params.pop("id", None)
+            else:
+                params = dict(params)
             params = {key: value for key, value in params.items() if hasattr(cls, key)}
             if hasattr(cls, "trace_id") and AppTraceId.get():
                 params["trace_id"] = AppTraceId.get()
@@ -163,7 +184,7 @@ class DeclarativeRoot(DeclarativeBase):
             return 0
 
         if _hard is False and hasattr(cls, "enabled_flag"):
-            stmt = update(cls).where(cls.id == id, cls.enabled_flag == 1).values(enabled_flag=0)
+            stmt = update(cls).where(cls.id == id, cls.enabled_flag.is_(True)).values(enabled_flag=False)
         else:
             stmt = delete(cls).where(cls.id == id)
         result = await cls.execute(stmt)
@@ -327,7 +348,7 @@ class Base(DeclarativeRoot):
     created_by = mapped_column(BigInteger, nullable=True, comment='创建人ID')
     updation_date = mapped_column(DateTime(), default=func.now(), onupdate=func.now(), comment='更新时间')
     updated_by = mapped_column(BigInteger, nullable=True, comment='更新人ID')
-    enabled_flag = mapped_column(Boolean(), default=1, nullable=False, comment='是否删除, 0 删除 1 非删除')
+    enabled_flag = mapped_column(Boolean(), default=True, nullable=False, comment='是否删除, 0 删除 1 非删除')
     trace_id = mapped_column(String(255), nullable=True, comment="trace_id")
 
 

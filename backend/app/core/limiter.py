@@ -76,5 +76,5 @@ async def init_limiter(app: FastAPI):
         print("  限流功能将不可用，但不影响系统运行")
 
 
-# 导出 RateLimiter 供路由使用
+
 __all__ = ['init_limiter', 'RateLimiter']

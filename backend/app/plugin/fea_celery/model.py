@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import datetime as dt
 from typing import TYPE_CHECKING
 
@@ -6,7 +6,7 @@ from sqlalchemy import Boolean, Column, DateTime, Integer, String, insert, selec
 from sqlalchemy.orm import aliased
 
 from app.plugin.fea_project.project.model import ModuleInfo, ProjectInfo
-from app.orm.base import Base
+from app.models.base import Base
 from app.api.v1.system.user.model import User
 
 if TYPE_CHECKING:
@@ -53,7 +53,7 @@ class TimedTask(Base):
 
     @classmethod
     async def get_list(cls, params: "TimedTasksQuerySchema"):
-        q = [cls.enabled_flag == 1]
+        q = [cls.enabled_flag.is_(True)]
         u = aliased(User)
         if params.id:
             q.append(cls.id == params.id)
@@ -88,7 +88,7 @@ class TimedTask(Base):
 
     @classmethod
     async def get_task_by_name(cls, name):
-        stmt = select(cls).where(cls.name == name, cls.enabled_flag == 1)
+        stmt = select(cls).where(cls.name == name, cls.enabled_flag.is_(True))
         return await cls.get_result(stmt)
 
 

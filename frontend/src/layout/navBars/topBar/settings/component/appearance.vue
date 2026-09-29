@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import {getHexColor} from "/@/utils/theme";
-import {getThemeConfig, onAddDarkChange, onAddFilterChange, onColorPickerChange} from "../index";
+import {onAddDarkChange, onAddFilterChange, onColorPickerChange} from "../index";
 import {computed} from "vue";
+import {storeToRefs} from "pinia";
+import {useThemeConfig} from "/@/stores/themeConfig";
 import {MoonStar, Sun, SunMoon} from "/@/icons"
+
+const { themeConfig: getThemeConfig } = storeToRefs(useThemeConfig());
 
 
 defineOptions({name: 'appearance'})
@@ -10,7 +14,7 @@ defineOptions({name: 'appearance'})
 
 const BUILT_IN_THEME_PRESETS = [
   {
-    color: '#409eff',
+    color: '#5D87FF',
     type: 'default',
     name: "默认"
   },
@@ -96,9 +100,7 @@ const BUILT_IN_THEME_PRESETS = [
   },
 ];
 
-const isIsDark = computed(() => {
-  return getThemeConfig.value.isIsDark;
-})
+const isIsDark = computed(() => getThemeConfig.value.isIsDark);
 
 
 </script>

@@ -1,12 +1,12 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 from sqlalchemy import Column, DateTime, Index, Integer, String, select
 from sqlalchemy.orm import aliased
 from app.api.v1.system.login_record.schema import LoginRecordQuery
-from app.orm.base import Base
+from app.models.base import Base
 
 
 class UserLoginRecord(Base):
-    __tablename__ = "user_login_record"
+    __tablename__ = "sys_login_record"
     __table_args__ = (Index("idx_login_record_code_logintime", "code", "login_time"),)
 
     token = Column(String(40), index=True, comment="登陆token")
@@ -27,7 +27,7 @@ class UserLoginRecord(Base):
     async def get_list(cls, params: LoginRecordQuery):
         from app.api.v1.system.user.model import User
 
-        q = [cls.enabled_flag == 1]
+        q = [cls.enabled_flag.is_(True)]
         if params.token:
             q.append(cls.token.like("%{}%".format(params.token)))
         if params.code:
@@ -52,5 +52,5 @@ class UserLoginRecord(Base):
     async def get_by_token(cls, token: str):
         if not token:
             return None
-        stmt = select(cls.get_table_columns()).where(cls.enabled_flag == 1, cls.token == token).order_by(cls.id.desc())
+        stmt = select(cls.get_table_columns()).where(cls.enabled_flag.is_(True), cls.token == token).order_by(cls.id.desc())
         return await cls.get_result(stmt, first=True)

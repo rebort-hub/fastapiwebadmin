@@ -1,0 +1,186 @@
+[
+  {
+    "path": "/home",
+    "name": "home",
+    "component": "home/index",
+    "title": "首页",
+    "icon": "ele-HomeFilled",
+    "isKeepAlive": 1,
+    "isAffix": 1,
+    "sort": 1,
+    "menu_type": 10,
+    "roles": "admin",
+    "children": []
+  },
+  {
+    "path": "/system",
+    "name": "system",
+    "component": "layout/routerView/parent",
+    "title": "系统设置",
+    "icon": "ele-BellFilled",
+    "sort": 60,
+    "redirect": "/system/menu",
+    "menu_type": 10,
+    "children": [
+      {
+        "path": "/system/menu",
+        "name": "systemMenu",
+        "component": "system/menu/index",
+        "title": "菜单管理",
+        "icon": "ele-Menu",
+        "sort": 1,
+        "menu_type": 10,
+        "children": []
+      },
+      {
+        "path": "/system/user",
+        "name": "systemUser",
+        "component": "system/user/index",
+        "title": "用户管理",
+        "icon": "ele-User",
+        "sort": 2,
+        "menu_type": 10,
+        "children": [
+          { "title": "查询用户", "roles": "user:query", "menu_type": 20, "sort": 1, "path": "", "name": "", "component": "" },
+          { "title": "新增用户", "roles": "user:add", "menu_type": 20, "sort": 2, "path": "", "name": "", "component": "" },
+          { "title": "编辑用户", "roles": "user:edit", "menu_type": 20, "sort": 3, "path": "", "name": "", "component": "" },
+          { "title": "禁用用户", "roles": "user:disable", "menu_type": 20, "sort": 4, "path": "", "name": "", "component": "" },
+          { "title": "重置密码", "roles": "user:resetpwd", "menu_type": 20, "sort": 5, "path": "", "name": "", "component": "" },
+          { "title": "删除用户", "roles": "user:delete", "menu_type": 20, "sort": 6, "path": "", "name": "", "component": "" }
+        ]
+      },
+      {
+        "path": "/system/role",
+        "name": "systemRole",
+        "component": "system/role/index",
+        "title": "角色管理",
+        "icon": "ele-UserFilled",
+        "sort": 3,
+        "menu_type": 10,
+        "children": [
+          { "title": "查询角色", "roles": "role:query", "menu_type": 20, "sort": 1, "path": "", "name": "", "component": "" },
+          { "title": "新增角色", "roles": "role:add", "menu_type": 20, "sort": 2, "path": "", "name": "", "component": "" },
+          { "title": "编辑角色", "roles": "role:edit", "menu_type": 20, "sort": 3, "path": "", "name": "", "component": "" },
+          { "title": "删除角色", "roles": "role:delete", "menu_type": 20, "sort": 4, "path": "", "name": "", "component": "" },
+          { "title": "分配权限", "roles": "role:permission", "menu_type": 20, "sort": 5, "path": "", "name": "", "component": "" }
+        ]
+      },
+      {
+        "path": "/system/lookup",
+        "name": "systemLookup",
+        "component": "system/lookup/index.vue",
+        "title": "数据字典",
+        "icon": "ele-Management",
+        "sort": 4,
+        "menu_type": 10,
+        "children": []
+      },
+      {
+        "path": "/system/dept",
+        "name": "dept",
+        "component": "/system/dept/index",
+        "title": "部门管理",
+        "icon": "ele-CreditCard",
+        "sort": 5,
+        "menu_type": 10,
+        "children": [
+          { "title": "新增部门", "roles": "dept:add", "menu_type": 20, "sort": 1, "path": "", "name": "", "component": "" },
+          { "title": "编辑部门", "roles": "dept:edit", "menu_type": 20, "sort": 2, "path": "", "name": "", "component": "" },
+          { "title": "禁用部门", "roles": "dept:disable", "menu_type": 20, "sort": 3, "path": "", "name": "", "component": "" },
+          { "title": "删除部门", "roles": "dept:delete", "menu_type": 20, "sort": 4, "path": "", "name": "", "component": "" }
+        ]
+      },
+      {
+        "path": "/system/file",
+        "name": "systemFile",
+        "component": "/system/file/index",
+        "title": "文件管理",
+        "icon": "ele-DocumentCopy",
+        "sort": 50,
+        "menu_type": 10,
+        "children": []
+      },
+      {
+        "path": "/system/monitor",
+        "name": "systemMonitor",
+        "component": "/system/monitor/index",
+        "title": "系统监控",
+        "icon": "ele-Platform",
+        "sort": 60,
+        "menu_type": 10,
+        "children": []
+      },
+      {
+        "path": "/system/personal",
+        "name": "personal",
+        "component": "system/personal/index",
+        "title": "个人中心",
+        "icon": "ele-User",
+        "sort": 70,
+        "menu_type": 10,
+        "children": []
+      }
+    ]
+  },
+  {
+    "path": "/apiDoc",
+    "name": "apiDoc",
+    "component": "layout/routerView/parent",
+    "title": "接口管理",
+    "icon": "ele-BellFilled",
+    "sort": 90,
+    "redirect": "/apiDoc/swagger",
+    "menu_type": 10,
+    "children": [
+      {
+        "path": "/apiDoc/swagger",
+        "name": "apiDocSwagger",
+        "component": "system/apiDoc/swagger",
+        "title": "Swagger文档",
+        "icon": "ele-ChatLineSquare",
+        "sort": 1,
+        "menu_type": 10,
+        "children": []
+      }
+    ]
+  },
+  {
+    "path": "/system/project",
+    "name": "project",
+    "component": "system/project/index",
+    "title": "项目管理",
+    "icon": "ele-DocumentCopy",
+    "sort": 1,
+    "menu_type": 10,
+    "children": [
+      { "title": "查询项目", "roles": "project:query", "menu_type": 20, "sort": 1, "path": "", "name": "", "component": "" },
+      { "title": "新增项目", "roles": "project:add", "menu_type": 20, "sort": 2, "path": "", "name": "", "component": "" },
+      { "title": "编辑项目", "roles": "project:edit", "menu_type": 20, "sort": 3, "path": "", "name": "", "component": "" },
+      { "title": "删除项目", "roles": "project:delete", "menu_type": 20, "sort": 4, "path": "", "name": "", "component": "" }
+    ]
+  },
+  {
+    "path": "/system/loginRecord",
+    "name": "loginRecord",
+    "component": "system/loginRecord/index",
+    "title": "登录记录",
+    "icon": "ele-ChatDotSquare",
+    "sort": 60,
+    "menu_type": 10,
+    "children": [
+      { "title": "查询记录", "roles": "loginRecord:query", "menu_type": 20, "sort": 1, "path": "", "name": "", "component": "" }
+    ]
+  },
+  {
+    "path": "/system/operationLog",
+    "name": "operationLog",
+    "component": "system/operationLog/index",
+    "title": "操作日志",
+    "icon": "ele-Document",
+    "sort": 61,
+    "menu_type": 10,
+    "children": [
+      { "title": "查询日志", "roles": "operationLog:query", "menu_type": 20, "sort": 1, "path": "", "name": "", "component": "" }
+    ]
+  }
+]

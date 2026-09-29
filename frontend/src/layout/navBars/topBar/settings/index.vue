@@ -45,29 +45,27 @@
 </template>
 
 <script setup lang="ts">
-import {nextTick, onMounted, onUnmounted, reactive, ref} from 'vue';
+import {onMounted, onUnmounted, reactive, ref} from 'vue';
+import {storeToRefs} from 'pinia';
 import {Local} from '/@/utils/storage';
+import {useThemeConfig} from '/@/stores/themeConfig';
 import other from '/@/utils/other';
 import mittBus from '/@/utils/mitt';
 import Appearance from "./component/appearance.vue";
 import Layout from "./component/layout.vue";
 import General from "./component/general.vue";
 import {
-  getThemeConfig,
   initLayoutChangeFun,
-  initSetStyle,
-  onAddDarkChange,
-  onAddFilterChange,
-  onColorPickerChange,
   onCopyConfigClick,
   onDrawerClose,
   onResetConfigClick,
-  onWartermarkChange
 } from "/@/layout/navBars/topBar/settings/index";
 
 defineOptions({name: "layoutBreadcrumbSetting"})
 
-// 定义变量内容
+const { themeConfig: getThemeConfig } = storeToRefs(useThemeConfig());
+
+
 const state = reactive({
   isMobile: false,
 });
@@ -80,31 +78,11 @@ const segmentedOptions = [
 ]
 
 onMounted(() => {
-  nextTick(() => {
-    // 判断当前布局是否不相同，不相同则初始化当前布局的样式，防止监听窗口大小改变时，布局配置logo、菜单背景等部分布局失效问题
-    if (!Local.get('frequency')) initLayoutChangeFun();
-    Local.set('frequency', 1);
-    // 监听窗口大小改变，非默认布局，设置成默认布局（适配移动端）
-    mittBus.on('layoutMobileResize', (res) => {
-      getThemeConfig.value.layout = res.layout;
-      getThemeConfig.value.isDrawer = false;
-      initLayoutChangeFun();
-      state.isMobile = other.isMobile();
-    });
-    setTimeout(() => {
-      // 默认样式
-      onColorPickerChange();
-      // 灰色模式
-      if (getThemeConfig.value.isGrayscale) onAddFilterChange('grayscale');
-      // 色弱模式
-      if (getThemeConfig.value.isInvert) onAddFilterChange('invert');
-      // 深色模式
-      if (getThemeConfig.value.isIsDark) onAddDarkChange('dark');
-      // 开启水印
-      onWartermarkChange();
-      // 初始化菜单样式等
-      initSetStyle();
-    }, 10);
+  mittBus.on('layoutMobileResize', (res) => {
+    getThemeConfig.value.layout = res.layout;
+    getThemeConfig.value.isDrawer = false;
+    initLayoutChangeFun();
+    state.isMobile = other.isMobile();
   });
 });
 onUnmounted(() => {
@@ -116,7 +94,7 @@ onUnmounted(() => {
 const openDrawer = () => {
   getThemeConfig.value.isDrawer = true;
 };
-// 暴露变量
+
 defineExpose({
   openDrawer,
 });

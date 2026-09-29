@@ -30,7 +30,6 @@ class ImportUtil:
         "tests",
         "test",
         "scripts",
-        "db_script",
         "script",
         "scheduler",  # Celery Beat 内置 sync 模型，非业务 ORM
     }

@@ -1,8 +1,6 @@
 <template>
   <div class="layout-navbars-breadcrumb-user" :style="{ flex: layoutUserFlexNum }">
 
-    <GlobalSearch ref="searchRef" :menus="menuList" class="mr15"/>
-
 <!--    <div class="mr10" style="display: flex; height: 50px; line-height: 50px; align-items: center;">-->
 <!--      <TopEnv></TopEnv>-->
 <!--    </div>-->
@@ -142,13 +140,11 @@ import { useThemeConfig } from '/@/stores/themeConfig';
 import mittBus from '/@/utils/mitt';
 import { Local } from '/@/utils/storage';
 import { Bell, BookOpenText, Github, LockKeyhole, LogOut, Maximize, Minimize, Settings, UserRoundPen } from "/@/icons"
-import { useMenuInfo } from "/@/stores/menu";
 
 defineOptions({ name: "layoutBreadcrumbUser" })
 
 // 引入组件
 const UserNews = defineAsyncComponent(() => import('/src/layout/navBars/topBar/userNews.vue'));
-const GlobalSearch = defineAsyncComponent(() => import('/src/layout/navBars/global-search/global-search.vue'));
 
 // 定义变量内容
 const router = useRouter();
@@ -158,14 +154,7 @@ const { userInfos } = storeToRefs(storesUser);
 const storesThemeConfig = useThemeConfig();
 const { themeConfig } = storeToRefs(storesThemeConfig);
 
-const searchRef = ref();
 const userInfoDropdownMenuRef = ref();
-
-const useMenuState = useMenuInfo()
-
-const menuList = computed(() => {
-  return useMenuState.getMenuList()
-})
 
 const state = reactive({
   isScreenfull: false,
@@ -264,11 +253,6 @@ const onLogOutClick = () => {
           });
     }
 ;
-// 菜单搜索点击
-const onSearchClick = () => {
-  searchRef.value.toggleOpen();
-};
-
 // git仓库
 const onGithubClick = () => {
   window.open('https://github.com/rebort-hub');
@@ -329,10 +313,9 @@ onMounted(() => {
   &-icon {
     cursor: pointer;
     color: var(--next-bg-topBarColor);
-    line-height: 50px;
     display: flex;
     align-items: center;
-    justify-items: center;
+    justify-content: center;
     width: 2rem;
     height: 2rem;
     //margin-right: .25rem;

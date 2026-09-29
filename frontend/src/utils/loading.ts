@@ -1,43 +1,45 @@
 import { nextTick } from 'vue';
+import { fourDotsSpinnerHtml } from '/@/assets/svg/loading';
 import '/@/theme/loading.scss';
 
-/**
- * 页面全局 Loading
- * @method start 创建 loading
- * @method done 移除 loading
- */
-export const NextLoading = {
-	// 创建 loading
-	start: () => {
-		const bodys: Element = document.body;
-		const div = <HTMLElement>document.createElement('div');
-		div.setAttribute('class', 'loading-next');
-		const htmls = `
-			<div class="loading-next-box">
-				<div class="loading-next-box-warp">
-					<div class="loading-next-box-item"></div>
-					<div class="loading-next-box-item"></div>
-					<div class="loading-next-box-item"></div>
-					<div class="loading-next-box-item"></div>
-					<div class="loading-next-box-item"></div>
-					<div class="loading-next-box-item"></div>
-					<div class="loading-next-box-item"></div>
-					<div class="loading-next-box-item"></div>
-					<div class="loading-next-box-item"></div>
-				</div>
-			</div>
-		`;
-		div.innerHTML = htmls;
-		bodys.insertBefore(div, bodys.childNodes[0]);
+const LOADING_ID = 'app-page-loading';
+
+const getLoadingElement = (): HTMLElement | null => document.getElementById(LOADING_ID);
+
+const createLoadingElement = (): HTMLElement => {
+	const el = document.createElement('div');
+	el.id = LOADING_ID;
+	el.className = 'app-page-loading';
+	el.innerHTML = fourDotsSpinnerHtml;
+	document.body.appendChild(el);
+	return el;
+};
+
+export const loadingService = {
+	show(): () => void {
+		const el = getLoadingElement() ?? createLoadingElement();
+		el.style.display = 'flex';
 		window.nextLoading = true;
+		return () => this.hide();
 	},
-	// 移除 loading
+	hide(): void {
+		const el = getLoadingElement();
+		if (el) {
+			el.style.display = 'none';
+		}
+		window.nextLoading = false;
+	},
+};
+
+
+export const NextLoading = {
+	start: () => {
+		loadingService.show();
+	},
 	done: (time: number = 0) => {
 		nextTick(() => {
 			setTimeout(() => {
-				window.nextLoading = false;
-				const el = <HTMLElement>document.querySelector('.loading-next');
-				el?.parentNode?.removeChild(el);
+				loadingService.hide();
 			}, time);
 		});
 	},

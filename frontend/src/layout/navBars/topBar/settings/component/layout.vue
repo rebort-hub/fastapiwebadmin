@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import {storeToRefs} from "pinia";
+import {useThemeConfig} from "/@/stores/themeConfig";
 import {
-  getThemeConfig,
   onBgColorPickerChange,
   onColumnsMenuBarGradualChange,
   onColumnsMenuHoverPreloadChange,
@@ -23,6 +24,8 @@ import {
   SidebarMixedNav,
   SidebarNav
 } from "/@/layout/navBars/topBar/settings/component/icons";
+
+const { themeConfig: getThemeConfig } = storeToRefs(useThemeConfig());
 
 interface PresetItem {
   name: string;

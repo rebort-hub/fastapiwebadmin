@@ -1,4 +1,4 @@
-import traceback
+﻿import traceback
 import typing
 
 from loguru import logger
@@ -33,7 +33,7 @@ class RolesService:
         dept_map: dict[int, str] = {}
         if dept_ids:
             dept_stmt = select(Department.id, Department.name).where(
-                Department.id.in_(dept_ids), Department.enabled_flag == 1
+                Department.id.in_(dept_ids), Department.enabled_flag.is_(True)
             )
             dept_rows = await Department.get_result(dept_stmt) or []
             dept_map = {row["id"]: row["name"] for row in dept_rows}
@@ -70,7 +70,7 @@ class RolesService:
         depts = []
         if dept_ids:
             dept_stmt = select(Department.id, Department.name).where(
-                Department.id.in_(dept_ids), Department.enabled_flag == 1
+                Department.id.in_(dept_ids), Department.enabled_flag.is_(True)
             )
             depts = await Department.get_result(dept_stmt) or []
         role["dept_ids"] = dept_ids

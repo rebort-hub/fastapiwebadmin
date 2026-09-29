@@ -1,7 +1,7 @@
 <template>
   <div class="layout-logo" v-if="setShowLogo" @click="onThemeConfigChange">
     <img :src="getLogo" class="layout-logo-medium-img"/>
-    <!--    <span>{{ themeConfig.globalTitle }}</span>-->
+    <span>{{ themeConfig.globalTitle }}</span>
   </div>
   <div class="layout-logo-size" v-else @click="onThemeConfigChange">
     <img :src="getLogo" class="layout-logo-size-img"/>
@@ -49,7 +49,7 @@ const onThemeConfigChange = () => {
 
 <style scoped lang="scss">
 .layout-logo {
-  width: 220px;
+  width: 240px;
   height: 50px;
   display: flex;
   align-items: center;

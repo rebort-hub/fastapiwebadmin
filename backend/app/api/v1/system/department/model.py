@@ -1,13 +1,13 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 from sqlalchemy import Column, Integer, String, select
 from sqlalchemy.orm import aliased
-from app.orm.base import Base
+from app.models.base import Base
 
 
 class Department(Base):
     """部门表"""
 
-    __tablename__ = "department"
+    __tablename__ = "sys_dept"
 
     name = Column(String(100), nullable=False, comment="部门名称", index=True)
     parent_id = Column(Integer, nullable=True, comment="父部门ID", default=0)
@@ -19,7 +19,7 @@ class Department(Base):
     async def get_list(cls):
         from app.api.v1.system.user.model import User
 
-        q = [cls.enabled_flag == 1]
+        q = [cls.enabled_flag.is_(True)]
         u = aliased(User)
         stmt = (
             select(
@@ -37,7 +37,7 @@ class Department(Base):
 
     @classmethod
     async def get_by_name(cls, name: str, exclude_id: int = None):
-        q = [cls.name == name, cls.enabled_flag == 1]
+        q = [cls.name == name, cls.enabled_flag.is_(True)]
         if exclude_id:
             q.append(cls.id != exclude_id)
         stmt = select(*cls.get_table_columns()).where(*q)
@@ -45,5 +45,5 @@ class Department(Base):
 
     @classmethod
     async def get_children(cls, parent_id: int):
-        stmt = select(*cls.get_table_columns()).where(cls.parent_id == parent_id, cls.enabled_flag == 1)
+        stmt = select(*cls.get_table_columns()).where(cls.parent_id == parent_id, cls.enabled_flag.is_(True))
         return await cls.get_result(stmt)

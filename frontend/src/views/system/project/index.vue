@@ -1,8 +1,8 @@
 <template>
   <div class="system-project-container app-container">
     <el-card>
-      <div class="system-project-search mb15">
-        <el-input v-model="state.listQuery.name" placeholder="请输入项目名称" style="max-width: 180px"></el-input>
+      <div class="list-page-toolbar">
+        <el-input v-model="state.listQuery.name" placeholder="请输入项目名称"></el-input>
         <el-button v-auth="'project:query'" type="primary" class="ml10" @click="search">查询</el-button>
         <el-button v-auth="'project:add'" type="success" class="ml10" @click="onOpenSaveOrUpdate('save', null)">新增</el-button>
       </div>
@@ -26,7 +26,7 @@ import {h, onMounted, reactive, ref} from 'vue';
 import {ElButton, ElMessage, ElMessageBox} from 'element-plus';
 import EditProject from '/@/views/system/project/EditProject.vue';
 import {useProjectApi} from '/@/api/useSystemApi/project';
-import {auth as authFunction} from '/@/utils/authFunction';
+import { renderTableActions } from '/@/utils/tableRender';
 
 interface TableDataRow {
   id: number;
@@ -73,28 +73,14 @@ const state = reactive<StateRow>({
     {key: 'updation_date', label: '更新时间', width: '150', align: 'center', show: true},
     {
       label: '操作',
-      columnType: 'string',
       fixed: 'right',
       align: 'center',
-      width: '180',
-      render: (row: any) => h("div", null, [
-        h(ElButton, {
-          type: "primary",
-          size: "small",
-          onClick: () => {
-            onOpenSaveOrUpdate('update', row)
-          },
-          style: authFunction('project:edit') ? '' : 'display:none'
-        }, () => '编辑'),
-        h(ElButton, {
-          type: "danger",
-          size: "small",
-          onClick: () => {
-            deleted(row)
-          },
-          style: authFunction('project:delete') ? '' : 'display:none'
-        }, () => '删除')
-      ])
+      minWidth: 160,
+      render: (row: any) =>
+        renderTableActions([
+          { label: '编辑', auth: 'project:edit', onClick: () => onOpenSaveOrUpdate('update', row) },
+          { label: '删除', type: 'danger', auth: 'project:delete', onClick: () => deleted(row) },
+        ]),
     },
   ],
   listData: [],

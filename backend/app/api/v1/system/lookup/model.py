@@ -1,13 +1,13 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 from sqlalchemy import Column, Integer, String, select
 from sqlalchemy.orm import aliased
 
 from app.api.v1.system.lookup.schema import LookupQuery, LookupValueQuery
-from app.orm.base import Base
+from app.models.base import Base
 
 
 class Lookup(Base):
-    __tablename__ = "lookup"
+    __tablename__ = "sys_dict_type"
 
     code = Column(String(64), nullable=False, index=True, comment="编码")
     description = Column(String(256), comment="描述")
@@ -16,7 +16,7 @@ class Lookup(Base):
     async def get_list(cls, params: LookupQuery):
         from app.api.v1.system.user.model import User
 
-        q = [cls.enabled_flag == 1]
+        q = [cls.enabled_flag.is_(True)]
         if params.code:
             q.append(cls.code.like(f"%{params.code}%"))
         u = aliased(User)
@@ -35,12 +35,12 @@ class Lookup(Base):
 
     @classmethod
     async def get_lookup_by_code(cls, code: str):
-        stmt = select(cls).where(cls.code == code, cls.enabled_flag == 1)
+        stmt = select(cls).where(cls.code == code, cls.enabled_flag.is_(True))
         return await cls.get_result(stmt)
 
 
 class LookupValue(Base):
-    __tablename__ = "lookup_value"
+    __tablename__ = "sys_dict_data"
 
     id = Column(Integer, primary_key=True, comment="主键")
     lookup_id = Column(Integer, nullable=False, index=True, comment="所属类型")
@@ -53,7 +53,7 @@ class LookupValue(Base):
     async def get_lookup_value(cls, params: LookupValueQuery = LookupValueQuery()):
         from app.api.v1.system.user.model import User
 
-        q = [cls.enabled_flag == 1]
+        q = [cls.enabled_flag.is_(True)]
         if params.code:
             q.append(Lookup.code == params.code)
         if params.lookup_id:
@@ -76,7 +76,7 @@ class LookupValue(Base):
 
     @classmethod
     async def get_lookup_value_by_lookup_id(cls, lookup_id, lookup_code=None):
-        q = [cls.lookup_id == lookup_id, cls.enabled_flag == 1]
+        q = [cls.lookup_id == lookup_id, cls.enabled_flag.is_(True)]
         if lookup_code:
             q.append(cls.lookup_code == lookup_code)
         stmt = select(cls.get_table_columns()).where(*q).order_by(cls.id.desc())

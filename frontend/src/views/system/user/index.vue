@@ -1,8 +1,8 @@
 <template>
   <div class="system-user-container app-container">
     <el-card>
-      <div class="system-user-search mb15">
-        <el-input v-model="state.listQuery.username" placeholder="请输入用户名称" style="max-width: 180px"></el-input>
+      <div class="list-page-toolbar">
+        <el-input v-model="state.listQuery.username" placeholder="请输入用户名称"></el-input>
         <el-button v-auth="'user:query'" type="primary" class="ml10" @click="search">查询
         </el-button>
         <el-button v-auth="'user:add'" type="success" class="ml10" @click="onOpenSaveOrUpdate('save', null)">
@@ -30,7 +30,7 @@ import {ElButton, ElMessage, ElMessageBox, ElTag} from 'element-plus';
 import SaveOrUpdateUser from '/@/views/system/user/EditUser.vue';
 import {useUserApi} from '/@/api/useSystemApi/user';
 import {useRolesApi} from "/@/api/useSystemApi/roles";
-import {auth as authFunction} from '/@/utils/authFunction';
+import { renderTableActions } from '/@/utils/tableRender';
 
 // 定义接口来定义对象的类型
 interface TableDataRow {
@@ -96,45 +96,22 @@ const state = reactive<StateRow>({
     {key: 'remarks', label: '备注', width: '', align: 'center', show: true},
     {key: 'creation_date', label: '创建时间', width: '150', align: 'center', show: true},
     {
-      label: '操作', 
-      columnType: 'string', 
-      fixed: 'right', 
-      align: 'center', 
-      width: '280',
-      render: (row: any) => h("div", null, [
-        h(ElButton, {
-          type: "primary",
-          size: "small",
-          onClick: () => {
-            onOpenSaveOrUpdate('update', row)
+      label: '操作',
+      fixed: 'right',
+      align: 'center',
+      minWidth: 300,
+      render: (row: any) =>
+        renderTableActions([
+          { label: '编辑', auth: 'user:edit', onClick: () => onOpenSaveOrUpdate('update', row) },
+          {
+            label: row.status ? '禁用' : '启用',
+            type: row.status ? 'warning' : 'success',
+            auth: 'user:disable',
+            onClick: () => toggleStatus(row),
           },
-          style: authFunction('user:edit') ? '' : 'display:none'
-        }, () => '编辑'),
-        h(ElButton, {
-          type: row.status ? "warning" : "success",
-          size: "small",
-          onClick: () => {
-            toggleStatus(row)
-          },
-          style: authFunction('user:disable') ? '' : 'display:none'
-        }, () => row.status ? '禁用' : '启用'),
-        h(ElButton, {
-          type: "info",
-          size: "small",
-          onClick: () => {
-            resetPassword(row)
-          },
-          style: authFunction('user:resetPwd') ? '' : 'display:none'
-        }, () => '重置密码'),
-        h(ElButton, {
-          type: "danger",
-          size: "small",
-          onClick: () => {
-            deleted(row)
-          },
-          style: authFunction('user:delete') ? '' : 'display:none'
-        }, () => '删除')
-      ])
+          { label: '重置密码', type: 'info', auth: 'user:resetPwd', onClick: () => resetPassword(row) },
+          { label: '删除', type: 'danger', auth: 'user:delete', onClick: () => deleted(row) },
+        ]),
     },
   ],
   // list

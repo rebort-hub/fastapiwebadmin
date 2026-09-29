@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse
 
 from app.config.setting import settings
 from app.shared.router import APIRouter
-from app.infrastructure.db import redis_pool
+from app.database import redis_pool
 from app.utils.response import HttpResponse
 
 from .schema import EmailCodeIn, ForgetPasswordIn, RegisterIn

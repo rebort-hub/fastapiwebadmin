@@ -1,8 +1,8 @@
 <template>
   <div class="system-role-container app-container">
     <el-card>
-      <div class="system-user-search mb15">
-        <el-input v-model="state.listQuery.name" placeholder="请输入角色名称" style="max-width: 180px"></el-input>
+      <div class="list-page-toolbar">
+        <el-input v-model="state.listQuery.name" placeholder="请输入角色名称"></el-input>
         <el-button v-auth="'role:query'" type="primary" class="ml10" @click="search">查询
         </el-button>
         <el-button v-auth="'role:add'" type="success" class="ml10" @click="onOpenSaveOrUpdate('save', null)">新增
@@ -35,7 +35,7 @@ import {ElButton, ElMessage, ElMessageBox, ElTag} from 'element-plus';
 import SaveOrUpdateRole from '/@/views/system/role/EditRole.vue';
 import PermissionDrawer from '/@/views/system/role/PermissionDrawer.vue';
 import {useRolesApi} from "/@/api/useSystemApi/roles";
-import {auth as authFunction} from '/@/utils/authFunction';
+import { renderTableActions } from '/@/utils/tableRender';
 
 const DATA_SCOPE_MAP: Record<number, { type: string; label: string }> = {
   1: { type: 'primary', label: '仅本人数据权限' },
@@ -83,28 +83,16 @@ const state = reactive({
     {key: 'updation_date', label: '更新时间', width: '150', align: 'center', show: true},
     {key: 'updated_by_name', label: '更新人', width: '100', align: 'center', show: true},
     {
-      label: '操作', fixed: 'right', width: '220', align: 'center',
-      render: (row: any) => h("div", null, [
-        h(ElButton, {
-          type: "warning",
-          onClick: () => openPermissionDrawer(row),
-          style: authFunction('role:permission') ? '' : 'display:none'
-        }, () => '分配权限'),
-        h(ElButton, {
-          type: "primary",
-          onClick: () => {
-            onOpenSaveOrUpdate("update", row)
-          },
-          style: authFunction('role:edit') ? '' : 'display:none'
-        }, () => '编辑'),
-        h(ElButton, {
-          type: "danger",
-          onClick: () => {
-            deleted(row)
-          },
-          style: authFunction('role:delete') ? '' : 'display:none'
-        }, () => '删除')
-      ])
+      label: '操作',
+      fixed: 'right',
+      align: 'center',
+      minWidth: 280,
+      render: (row: any) =>
+        renderTableActions([
+          { label: '分配权限', type: 'warning', auth: 'role:permission', onClick: () => openPermissionDrawer(row) },
+          { label: '编辑', auth: 'role:edit', onClick: () => onOpenSaveOrUpdate('update', row) },
+          { label: '删除', type: 'danger', auth: 'role:delete', onClick: () => deleted(row) },
+        ]),
     },
   ],
   listData: [],

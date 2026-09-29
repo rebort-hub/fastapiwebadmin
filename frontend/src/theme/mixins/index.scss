@@ -1,13 +1,15 @@
 /* 第三方图标字体间距/大小设置
 ------------------------------- */
 @mixin generalIcon {
-	font-size: 14px !important;
-	display: inline-block;
-	vertical-align: middle;
-	margin-right: 5px;
-	width: 24px;
-	text-align: center;
+	font-size: 18px !important;
+	display: inline-flex;
+	align-items: center;
 	justify-content: center;
+	vertical-align: middle;
+	margin-right: 8px;
+	width: 20px;
+	min-width: 20px;
+	text-align: center;
 }
 
 /* 文本不换行

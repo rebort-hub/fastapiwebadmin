@@ -1,7 +1,9 @@
 import {createRouter, createWebHashHistory, NavigationGuardNext, RouteLocationNormalized} from 'vue-router';
+import {nextTick} from 'vue';
 import NProgress from 'nprogress';
 import 'nprogress/nprogress.css';
-import {createPinia, storeToRefs} from 'pinia';
+import {storeToRefs} from 'pinia';
+import {NextLoading} from '/@/utils/loading';
 import {useKeepALiveNames} from '/@/stores/keepAliveNames';
 import {useRoutesList} from '/@/stores/routesList';
 import {useThemeConfig} from '/@/stores/themeConfig';
@@ -27,12 +29,6 @@ import {initBackEndControlRoutes} from '/@/router/backEnd';
  */
 export const router = createRouter({
 	history: createWebHashHistory(),
-	/**
-	 * 说明：
-	 * 1、notFoundAndNoPower 默认添加 404、401 界面，防止一直提示 No match found for location with path 'xxx'
-	 * 2、backEnd.ts(后端控制路由)、frontEnd.ts(前端控制路由) 中也需要加 notFoundAndNoPower 404、401 界面。
-	 *    防止 404、401 不在 layout 布局中，不设置的话，404、401 界面将全屏显示
-	 */
 	routes: [...notFoundAndNoPower, ...staticRoutes],
 });
 
@@ -73,14 +69,11 @@ export function formatTwoStageRoutes(arr: any) {
 				children: []
 			});
 		} else {
-			// 判断是否是动态路由（xx/:id/:name），用于 tagsView 等中使用
 			if (v.path.indexOf('/:') > -1) {
 				v.meta['isDynamic'] = true;
 				v.meta['isDynamicPath'] = v.path;
 			}
 			newArr[0].children.push({...v});
-			// 存 name 值，keep-alive 中 include 使用，实现路由的缓存
-			// 路径：/@/layout/routerView/parent.vue
 			if (newArr[0].meta.isKeepAlive && v.meta.isKeepAlive) {
 				cacheList.push(v.name);
 				const stores = useKeepALiveNames();
@@ -91,10 +84,12 @@ export function formatTwoStageRoutes(arr: any) {
 	return newArr;
 }
 
-// 路由加载前
+let pendingLoading = false;
+
+
 router.beforeEach(async (to: RouteLocationNormalized, from: RouteLocationNormalized, next: NavigationGuardNext) => {
 
-// 读取 `/src/stores/themeConfig.ts` 是否开启后端控制路由配置
+
 const storesThemeConfig = useThemeConfig();
 const {themeConfig} = storeToRefs(storesThemeConfig);
 const {isRequestRoutes} = themeConfig.value;
@@ -104,29 +99,36 @@ const {isRequestRoutes} = themeConfig.value;
 	const token = Session.get('token');
 	const publicPaths = ['/login', '/register', '/forget-password'];
 	if (publicPaths.includes(to.path) && !token) {
+		NextLoading.done();
 		next();
 		NProgress.done();
 	} else {
 		if (!token) {
+			NextLoading.done();
 			next(`/login?redirect=${to.path}&params=${JSON.stringify(to.query ? to.query : to.params)}`);
 			Session.clear();
 			NProgress.done();
 		} else if (token && publicPaths.includes(to.path)) {
+			NextLoading.done();
 			next('/home');
 			NProgress.done();
 		} else {
 			const storesRoutesList = useRoutesList();
 			const {routesList, isGet} = storeToRefs(storesRoutesList);
 			if (routesList.value.length === 0 && !isGet.value) {
-				if (isRequestRoutes) {
-					// 后端控制路由：路由数据初始化，防止刷新时丢失
-					await initBackEndControlRoutes();
-					// 解决刷新时，一直跳 404 页面问题，关联问题 No match found for location with path 'xxx'
-					// to.query 防止页面刷新时，普通路由带参数时，参数丢失。动态路由（xxx/:id/:name"）isDynamic 无需处理
+				pendingLoading = true;
+				if (!window.nextLoading) NextLoading.start();
+				try {
+					if (isRequestRoutes) {
+						await initBackEndControlRoutes();
+					} else {
+						await initFrontEndControlRoutes();
+					}
 					next({path: to.path, query: to.query});
-				} else {
-					await initFrontEndControlRoutes();
-					next({path: to.path, query: to.query});
+				} catch (error) {
+					pendingLoading = false;
+					NextLoading.done();
+					throw error;
 				}
 			} else {
 				next();
@@ -135,10 +137,17 @@ const {isRequestRoutes} = themeConfig.value;
 	}
 });
 
-// 路由加载后
-router.afterEach(() => {
+
+router.afterEach((to) => {
 	NProgress.done();
+	const publicPaths = ['/login', '/register', '/forget-password'];
+	if (pendingLoading || (window.nextLoading && !publicPaths.includes(to.path))) {
+		nextTick(() => {
+			NextLoading.done();
+			pendingLoading = false;
+		});
+	}
 });
 
-// 导出路由
+
 export default router;

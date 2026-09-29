@@ -5,8 +5,8 @@ from sqlalchemy import text
 
 from app.config.setting import settings
 from app.core.logger import log
-from app.infrastructure.db.sqlalchemy import engine
-from app.orm.base import Base, DeclarativeRoot
+from app.database.sqlalchemy import engine
+from app.models.base import Base, DeclarativeRoot
 from app.utils.import_util import ImportUtil
 
 
@@ -36,11 +36,17 @@ async def drop_tables() -> None:
 
 
 async def table_is_empty(table_name: str) -> bool:
-    """判断表是否为空；表不存在时视为空。"""
+    """判断表是否为空；表不存在时视为空（兼容 MySQL / PostgreSQL / SQLite）。"""
+    from sqlalchemy import inspect as sa_inspect
+
     async with engine.connect() as conn:
         try:
-            result = await conn.execute(text(f"SELECT COUNT(*) FROM `{table_name}`"))
-            count = result.scalar() or 0
-            return count == 0
+            exists = await conn.run_sync(
+                lambda sync_conn: table_name in sa_inspect(sync_conn).get_table_names()
+            )
+            if not exists:
+                return True
+            result = await conn.execute(text(f"SELECT COUNT(*) FROM {table_name}"))
+            return (result.scalar() or 0) == 0
         except Exception:
             return True

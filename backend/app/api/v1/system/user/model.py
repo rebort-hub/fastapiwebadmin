@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import json
 import typing
 
@@ -6,13 +6,13 @@ from sqlalchemy import BigInteger, Column, Integer, JSON, String, Text, delete, 
 from sqlalchemy.orm import aliased
 
 from app.api.v1.system.user.schema import UserQuery
-from app.orm.base import AssociationBase, Base
+from app.models.base import AssociationBase, Base
 
 
 class User(Base):
     """用户表"""
 
-    __tablename__ = "user"
+    __tablename__ = "sys_user"
 
     username = Column(String(64), nullable=False, comment="用户名", index=True)
     password = Column(Text, nullable=False, comment="密码")
@@ -29,7 +29,7 @@ class User(Base):
     async def get_list(cls, params: UserQuery):
         from app.api.v1.system.department.model import Department
 
-        q = [cls.enabled_flag == 1]
+        q = [cls.enabled_flag.is_(True)]
         if params.username:
             q.append(cls.username.like("%{}%".format(params.username)))
         if params.nickname:
@@ -60,7 +60,7 @@ class User(Base):
     async def get_all_enabled(cls, limit: int = 500) -> typing.List[typing.Dict[str, typing.Any]]:
         stmt = (
             select(cls.id, cls.username, cls.nickname, cls.dept_id)
-            .where(cls.enabled_flag == 1)
+            .where(cls.enabled_flag.is_(True))
             .order_by(cls.id.desc())
             .limit(limit)
         )
@@ -84,7 +84,7 @@ class User(Base):
             return []
         stmt = (
             select(cls.id, cls.username, cls.nickname, cls.dept_id)
-            .where(cls.id.in_(user_ids), cls.enabled_flag == 1)
+            .where(cls.id.in_(user_ids), cls.enabled_flag.is_(True))
             .order_by(cls.id.desc())
         )
         return await cls.get_result(stmt) or []
@@ -99,26 +99,26 @@ class User(Base):
 
     @classmethod
     async def get_user_by_name(cls, username: str):
-        stmt = select(*cls.get_table_columns()).where(cls.username == username, cls.enabled_flag == 1)
+        stmt = select(*cls.get_table_columns()).where(cls.username == username, cls.enabled_flag.is_(True))
         return await cls.get_result(stmt, True)
 
     @classmethod
     async def get_user_by_email(cls, email: str):
         if not email:
             return None
-        stmt = select(*cls.get_table_columns()).where(cls.email == email, cls.enabled_flag == 1)
+        stmt = select(*cls.get_table_columns()).where(cls.email == email, cls.enabled_flag.is_(True))
         return await cls.get_result(stmt, True)
 
     @classmethod
     async def get_user_by_nickname(cls, nickname: str):
-        stmt = select(*cls.get_table_columns()).where(cls.nickname == nickname, cls.enabled_flag == 1)
+        stmt = select(*cls.get_table_columns()).where(cls.nickname == nickname, cls.enabled_flag.is_(True))
         return await cls.get_result(stmt, True)
 
 
 class UserRole(AssociationBase):
-    """用户-角色关联表 user_roles"""
+    """用户-角色关联表 sys_user_role"""
 
-    __tablename__ = "user_roles"
+    __tablename__ = "sys_user_role"
 
     user_id = Column(BigInteger, primary_key=True, comment="用户ID")
     role_id = Column(Integer, primary_key=True, comment="角色ID", index=True)
@@ -210,7 +210,7 @@ class UserRole(AssociationBase):
             for role_id in role_ids:
                 try:
                     cursor.execute(
-                        "INSERT IGNORE INTO user_roles (user_id, role_id) VALUES (%s, %s)",
+                        "INSERT IGNORE INTO sys_user_role (user_id, role_id) VALUES (%s, %s)",
                         (user_id, int(role_id)),
                     )
                     count += 1

@@ -16,7 +16,6 @@ import {nextTick, onMounted, ref, watch} from 'vue';
 import {useRoute} from 'vue-router';
 import {storeToRefs} from "/@/stores";
 import {useThemeConfig} from '/@/stores/themeConfig';
-import {NextLoading} from '/@/utils/loading';
 import LayoutAside from '/@/layout/component/aside.vue'
 import LayoutHeader from '/@/layout/component/header.vue'
 import LayoutMain from '/@/layout/component/main.vue'
@@ -54,7 +53,6 @@ const initScrollBarHeight = () => {
 // 页面加载时
 onMounted(() => {
   initScrollBarHeight();
-  NextLoading.done(0);
 });
 // 监听路由的变化，切换界面时，滚动条置顶
 watch(

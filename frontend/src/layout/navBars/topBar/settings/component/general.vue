@@ -1,11 +1,14 @@
 <script setup lang="ts">
 
+import {storeToRefs} from "pinia";
+import {useThemeConfig} from "/@/stores/themeConfig";
 import {
-  getThemeConfig,
   onWartermarkChange,
   onWartermarkTextInput,
   setLocalThemeConfig
 } from "/@/layout/navBars/topBar/settings/index";
+
+const { themeConfig: getThemeConfig } = storeToRefs(useThemeConfig());
 </script>
 
 <template>

@@ -12,7 +12,7 @@ from loguru import logger
 
 from app.config.setting import settings
 from app.shared.constants.consts import EMAIL_CODE
-from app.infrastructure.db import redis_pool
+from app.database import redis_pool
 
 _MAIL_TEMPLATES_DIR = Path(__file__).resolve().parent.parent.parent / "templates"
 

@@ -22,19 +22,21 @@
         </el-table-column>
         <el-table-column prop="description" label="部门描述" show-overflow-tooltip></el-table-column>
         <el-table-column prop="creation_date" label="创建时间" show-overflow-tooltip width="160" align="center"></el-table-column>
-        <el-table-column label="操作" show-overflow-tooltip width="280" align="center" fixed="right">
+        <el-table-column label="操作" width="320" align="center" fixed="right" class-name="synrebort-table-op-cell">
           <template #default="scope">
-            <el-button v-auth="'dept:add'" size="small" type="primary" @click="onOpenAddDept('add', scope.row)">新增</el-button>
-            <el-button v-auth="'dept:edit'" size="small" type="primary" @click="onOpenEditDept('edit', scope.row)">编辑</el-button>
+            <div class="synrebort-table-actions">
+            <el-button v-auth="'dept:add'" link type="primary" @click="onOpenAddDept('add', scope.row)">新增</el-button>
+            <el-button v-auth="'dept:edit'" link type="primary" @click="onOpenEditDept('edit', scope.row)">编辑</el-button>
             <el-button 
               v-auth="'dept:disable'"
-              size="small" 
+              link
               :type="scope.row.status === 1 ? 'warning' : 'success'" 
               @click="toggleStatus(scope.row)"
             >
               {{ scope.row.status === 1 ? '禁用' : '启用' }}
             </el-button>
-            <el-button v-auth="'dept:delete'" size="small" type="danger" @click="onTabelRowDel(scope.row)">删除</el-button>
+            <el-button v-auth="'dept:delete'" link type="danger" @click="onTabelRowDel(scope.row)">删除</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>

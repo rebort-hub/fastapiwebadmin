@@ -1,51 +1,55 @@
-.loading-next {
-	width: 100%;
-	height: 100%;
+.app-page-loading {
+	position: fixed;
+	inset: 0;
+	z-index: 9999999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: rgba(255, 255, 255, 0.92);
 }
-.loading-next .loading-next-box {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
+
+html[data-theme='dark'] .app-page-loading {
+	background-color: rgba(20, 20, 20, 0.92);
 }
-.loading-next .loading-next-box-warp {
-	width: 80px;
-	height: 80px;
+
+.app-page-loading__dot {
+	fill: var(--el-color-primary, #5d87ff);
+	animation: app-page-loading-fade 1.6s infinite;
 }
-.loading-next .loading-next-box-warp .loading-next-box-item {
-	width: 33.333333%;
-	height: 33.333333%;
-	background: var(--el-color-primary);
-	float: left;
-	animation: loading-next-animation 1.2s infinite ease;
-	border-radius: 1px;
-}
-.loading-next .loading-next-box-warp .loading-next-box-item:nth-child(7) {
+
+.app-page-loading__dot:nth-child(1) {
 	animation-delay: 0s;
 }
-.loading-next .loading-next-box-warp .loading-next-box-item:nth-child(4),
-.loading-next .loading-next-box-warp .loading-next-box-item:nth-child(8) {
-	animation-delay: 0.1s;
+
+.app-page-loading__dot:nth-child(2) {
+	animation-delay: 0.5s;
 }
-.loading-next .loading-next-box-warp .loading-next-box-item:nth-child(1),
-.loading-next .loading-next-box-warp .loading-next-box-item:nth-child(5),
-.loading-next .loading-next-box-warp .loading-next-box-item:nth-child(9) {
-	animation-delay: 0.2s;
+
+.app-page-loading__dot:nth-child(3) {
+	animation-delay: 1s;
 }
-.loading-next .loading-next-box-warp .loading-next-box-item:nth-child(2),
-.loading-next .loading-next-box-warp .loading-next-box-item:nth-child(6) {
-	animation-delay: 0.3s;
+
+.app-page-loading__dot:nth-child(4) {
+	animation-delay: 1.5s;
 }
-.loading-next .loading-next-box-warp .loading-next-box-item:nth-child(3) {
-	animation-delay: 0.4s;
+
+.app-page-loading__rotate {
+	transform-origin: 20px 20px;
+	animation: app-page-loading-rotate 1.6s linear infinite;
 }
-@keyframes loading-next-animation {
-	0%,
-	70%,
+
+@keyframes app-page-loading-rotate {
 	100% {
-		transform: scale3D(1, 1, 1);
+		transform: rotate(360deg);
 	}
-	35% {
-		transform: scale3D(0, 0, 1);
+}
+
+@keyframes app-page-loading-fade {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.45;
 	}
 }

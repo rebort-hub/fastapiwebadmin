@@ -55,17 +55,15 @@ fastapiwebadmin/
 │   ├── env/                 # 环境配置（唯一配置目录）
 │   │   ├── .env.dev.example
 │   │   └── .env.prod.example
-│   ├── db_script/           # 种子 SQL（db_init.sql）
 │   ├── app/
 │   │   ├── api/v1/          # 系统 API（controller / service / schema / model）
 │   │   ├── plugin/          # 业务插件（fea_project、fea_celery 等）
-│   │   ├── orm/             # 仅 base.py 公共 ORM 基类
+│   │   ├── models/            # 公共模型基类 base.py（各模块 model.py 继承 Base）
 │   │   ├── shared/          # 跨模块共享：常量、异常、Schema、枚举、路由
-│   │   ├── infrastructure/  # 持久化 / Redis / 建表
-│   │   ├── bootstrap/       # 启动装配：异常处理、限流器
-│   │   ├── core/            # 横切能力：权限、依赖、日志、插件发现
+│   │   ├── database/        # 数据库引擎、会话、Redis、建表工具
+│   │   ├── core/            # 横切能力：权限、依赖、日志、路由发现、异常处理、限流
 │   │   ├── config/          # setting.py / path_conf.py
-│   │   ├── scripts/         # init_app.py、initialize.py
+│   │   ├── scripts/         # init_app.py、initialize.py、data/*.json 种子
 │   │   └── alembic/         # 迁移脚本
 │   ├── run_win.bat          # Windows 开发菜单
 │   └── run_linux.sh         # Linux 开发脚本
@@ -137,7 +135,7 @@ app/plugin/fea_project/project/
 
 ### 2. 严格四层
 
-除 `app/orm/base.py` 公共基类外，**所有业务定义必须在模块目录内完成**，禁止集中到 `system_models.py` 等共享文件。
+除 `app/models/base.py` 公共基类外，**所有业务定义必须在模块目录内完成**，禁止集中到 `system_models.py` 等共享文件。
 
 ```
 <module>/
@@ -151,7 +149,7 @@ app/plugin/fea_project/project/
 
 | 路径 | 内容 |
 |------|------|
-| `app/orm/base.py` | ORM 声明基类 `Base` |
+| `app/models/base.py` | SQLAlchemy 声明基类 `Base` |
 | `app/shared/schemas/` | Pydantic 基类 `BaseSchema` |
 | `app/shared/response.py` | 统一响应模型 |
 | `app/config/` | 配置 |
@@ -173,7 +171,7 @@ app/plugin/fea_project/project/
 | `app/api/v1/common/<module>/` | 公共能力（文件、健康检查） |
 | `app/plugin/fea_<name>/<module>/` | 业务插件模块 |
 | `app/shared/` | 跨模块共享：`BaseSchema`、响应模型、枚举、异常、常量 |
-| `app/infrastructure/db/` | 数据库 / Redis / 建表 |
+| `app/database/` | 数据库 / Redis / 建表 |
 | `app/config/setting.py` | 唯一配置入口 |
 
 **禁止：**
@@ -231,8 +229,7 @@ cp backend/env/.env.prod.example backend/env/.env.prod
 | 变量 | 开发建议 | 生产建议 |
 |------|----------|----------|
 | `AUTO_CREATE_TABLES` | `True`（空库自动建表） | `False`（仅用 Alembic） |
-| `AUTO_SEED_DATA` | `True`（空库导入种子） | `False` |
-| `SEED_SQL_FILE` | `db_script/db_init.sql` | 不启用 |
+| `AUTO_SEED_DATA` | `True`（空库导入 `app/scripts/data`） | `False` |
 
 ### 8. 日志
 
@@ -307,7 +304,7 @@ yarn dev        # 开发：http://localhost:3000
 
 ### 4. 首次初始化数据库
 
-**开发环境（推荐）：** 启动时若库为空，会自动建表并导入 `db_script/db_init.sql`。
+**开发环境（推荐）：** 启动时若库为空，会自动建表并导入 `app/scripts/data/*.json` 种子数据。
 
 也可手动重置（会删表重建）：
 
@@ -367,7 +364,7 @@ AUTO_SEED_DATA = False
 
 ### 日常模型变更流程
 
-1. **修改 ORM 模型**（各业务模块 `model.py`，基类在 `app/orm/`）
+1. **修改 ORM 模型**（各业务模块 `model.py`，基类在 `app/models/base.py`）
 2. **生成迁移脚本**
 
 ```bash
@@ -419,7 +416,7 @@ uv run main.py history --env=dev          # 查看版本链
 uv run main.py reset --env=dev
 ```
 
-等价于：删表 → `create_tables()` → 导入 `db_init.sql`。
+等价于：删表 → `create_tables()` → 导入 `app/scripts/data` 种子。
 
 ### 新增模型检查清单
 

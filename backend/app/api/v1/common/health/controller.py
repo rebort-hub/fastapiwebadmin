@@ -8,8 +8,8 @@ from typing import Dict, Any
 from fastapi import APIRouter
 from sqlalchemy import text
 
-from app.infrastructure.db import redis_pool
-from app.infrastructure.db.sqlalchemy import async_session
+from app.database import redis_pool
+from app.database.sqlalchemy import async_session
 from app.shared.response import ResponseModel, HealthCheckResponse, SystemInfoResponse
 from app.utils.response import HttpResponse
 from app.config.setting import settings as config

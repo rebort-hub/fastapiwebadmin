@@ -1,15 +1,15 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import typing
 
 from sqlalchemy import Column, Integer, String, select, update
 
-from app.orm.base import Base
+from app.models.base import Base
 
 
 class Menu(Base):
     """菜单表"""
 
-    __tablename__ = "menu"
+    __tablename__ = "sys_menu"
 
     path = Column(String(255), nullable=False, comment="菜单路径")
     name = Column(String(255), nullable=False, comment="菜单名称", index=True)
@@ -32,22 +32,22 @@ class Menu(Base):
 
     @classmethod
     async def get_menu_by_ids(cls, ids: typing.List[int]):
-        stmt = select(cls.get_table_columns()).where(cls.id.in_(ids), cls.enabled_flag == 1).order_by(cls.sort)
+        stmt = select(cls.get_table_columns()).where(cls.id.in_(ids), cls.enabled_flag.is_(True)).order_by(cls.sort)
         return await cls.get_result(stmt)
 
     @classmethod
     async def get_menus_and_buttons_by_ids(cls, ids: typing.List[int]):
-        stmt = select(cls.get_table_columns()).where(cls.id.in_(ids), cls.enabled_flag == 1).order_by(cls.sort)
+        stmt = select(cls.get_table_columns()).where(cls.id.in_(ids), cls.enabled_flag.is_(True)).order_by(cls.sort)
         return await cls.get_result(stmt)
 
     @classmethod
     async def get_menu_all(cls):
-        stmt = select(cls.get_table_columns()).where(cls.enabled_flag == 1).order_by(cls.sort)
+        stmt = select(cls.get_table_columns()).where(cls.enabled_flag.is_(True)).order_by(cls.sort)
         return await cls.get_result(stmt)
 
     @classmethod
     async def get_all_menus_with_buttons(cls):
-        stmt = select(cls.get_table_columns()).where(cls.enabled_flag == 1).order_by(cls.sort)
+        stmt = select(cls.get_table_columns()).where(cls.enabled_flag.is_(True)).order_by(cls.sort)
         return await cls.get_result(stmt)
 
     @classmethod
@@ -72,24 +72,24 @@ class Menu(Base):
 
     @classmethod
     async def get_parent_id_by_ids(cls, ids: typing.List[int]):
-        stmt = select(cls.get_table_columns()).where(cls.id.in_(ids), cls.enabled_flag == 1).order_by(cls.sort)
+        stmt = select(cls.get_table_columns()).where(cls.id.in_(ids), cls.enabled_flag.is_(True)).order_by(cls.sort)
         return await cls.get_result(stmt)
 
     @classmethod
     async def get_parent_id_all(cls):
-        stmt = select(cls.get_table_columns()).where(cls.enabled_flag == 1).order_by(cls.sort)
+        stmt = select(cls.get_table_columns()).where(cls.enabled_flag.is_(True)).order_by(cls.sort)
         return await cls.get_result(stmt)
 
     @classmethod
     async def get_menu_by_title(cls, title: str):
-        stmt = select(cls.get_table_columns()).where(cls.title == title, cls.enabled_flag == 1)
+        stmt = select(cls.get_table_columns()).where(cls.title == title, cls.enabled_flag.is_(True))
         return await cls.get_result(stmt, True)
 
     @classmethod
     async def get_menu_by_parent(cls, parent_id: int):
         stmt = (
             select(cls.get_table_columns())
-            .where(cls.parent_id == parent_id, cls.enabled_flag == 1)
+            .where(cls.parent_id == parent_id, cls.enabled_flag.is_(True))
             .order_by(cls.sort)
         )
         return await cls.get_result(stmt, True)
@@ -98,7 +98,7 @@ class Menu(Base):
     async def add_menu_views(cls, menu_id: int):
         stmt = (
             update(cls.get_table_columns())
-            .where(cls.id == menu_id, cls.enabled_flag == 1)
+            .where(cls.id == menu_id, cls.enabled_flag.is_(True))
             .values(**{"views": cls.views + 1})
         )
         result = await cls.execute(stmt)
@@ -108,7 +108,7 @@ class Menu(Base):
 class MenuViewHistory(Base):
     """菜单访问记录"""
 
-    __tablename__ = "menu_view_history"
+    __tablename__ = "sys_menu_view_history"
 
     menu_id = Column(Integer(), nullable=True, comment="菜单id", index=True)
     remote_addr = Column(String(64), nullable=True, comment="访问ip", index=True)

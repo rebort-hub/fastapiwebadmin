@@ -1,15 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-插件动态路由发现与注册
-
-目录规范：
-- 插件放在 ``app/plugin`` 下，顶级目录以 ``fea_`` 开头（如 ``fea_project``）
-- 控制器文件名为 ``controller.py``
-- 在 controller.py 模块顶层定义 APIRouter 实例（如 ``ProjectRouter = APIRouter(...)``）
-- 路由前缀：``fea_xxx`` → 容器前缀 ``/xxx``
+业务模块动态路由发现与注册
 """
 
 import importlib
+from functools import lru_cache
 from pathlib import Path
 from fastapi import APIRouter
 from app.config.setting import settings
@@ -19,9 +14,10 @@ PLUGIN_PREFIX = settings.PLUGIN_PREFIX
 PREFIX_LEN = len(PLUGIN_PREFIX)
 
 
+@lru_cache
 def get_dynamic_router() -> APIRouter:
-    """扫描 plugin 目录并注册所有插件路由。"""
-    logger.info("开始插件路由发现与注册")
+    """扫描业务模块目录并注册所有业务路由"""
+    logger.info("开始业务路由发现与注册")
     root_router = APIRouter()
     seen_router_ids: set[int] = set()
 
@@ -41,7 +37,7 @@ def get_dynamic_router() -> APIRouter:
                 continue
             suffix = top_module[PREFIX_LEN:]
             if not suffix:
-                logger.error(f"跳过无效插件目录: {top_module}")
+                logger.error(f"跳过无效业务模块目录: {top_module}")
                 continue
             prefix = f"/{suffix}"
 
@@ -64,15 +60,15 @@ def get_dynamic_router() -> APIRouter:
                 if registered == 0:
                     logger.warning(f"模块 {module_path} 未找到顶层 APIRouter")
             except Exception as exc:
-                logger.exception(f"加载插件模块失败: {module_path} - {exc}")
+                logger.exception(f"加载业务模块模块失败: {module_path} - {exc}")
 
         for prefix, container_router in sorted(container_routers.items()):
             root_router.include_router(container_router)
-            logger.info(f"注册插件容器: {prefix} (路由数: {len(container_router.routes)})")
+            logger.info(f"注册业务模块: {prefix} (路由数: {len(container_router.routes)})")
 
-        logger.info(f"插件路由发现完成: {len(container_routers)} 个容器")
+        logger.info(f"业务模块路由发现完成: {len(container_routers)} 个容器")
     except Exception as exc:
-        logger.exception(f"插件路由发现失败: {exc}")
+        logger.exception(f"业务模块路由发现失败: {exc}")
 
     return root_router
 

@@ -1,9 +1,10 @@
 {
-	"name": "fastapiwebadmin-element-admin",
+	"name": "fastapiwebadmin-Elementplus-admin",
 	"version": "2.0.1",
-	"description": "纯洁开发平台",
+	"description": "纯洁干净的开发平台系统",
 	"author": "Rebort",
 	"license": "MIT",
+	"type": "module",
 	"scripts": {
 		"postinstall": "node scripts/patch-monaco-editor.mjs",
 		"dev": "vite",
@@ -15,6 +16,7 @@
 	"dependencies": {
 		"@element-plus/icons-vue": "^2.3.1",
 		"@iconify/vue": "^4.3.0",
+		"@tailwindcss/vite": "^4.3.3",
 		"@vueuse/core": "^12.5.0",
 		"axios": "^1.7.9",
 		"echarts": "^5.6.0",
@@ -29,6 +31,7 @@
 		"qs": "^6.14.0",
 		"screenfull": "^6.0.2",
 		"sortablejs": "^1.15.6",
+		"tailwindcss": "^4.3.3",
 		"vue": "^3.5.13",
 		"vue-clipboard3": "^2.0.0",
 		"vue-router": "^4.5.0"

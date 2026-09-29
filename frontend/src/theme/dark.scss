@@ -113,6 +113,13 @@
 		border-right: 1px solid var(--next-border-color-light) !important;
 	}
 
+	// top bar
+	.layout-header.el-header,
+	.layout-navbars-breadcrumb-index {
+		background: var(--next-color-disabled) !important;
+		border-bottom-color: var(--next-border-black) !important;
+	}
+
 	// colorPicker
 	.el-color-picker__mask {
 		background: unset !important;
@@ -248,4 +255,19 @@
 	.el-loading-mask {
 		background-color: var(--next-bg-main) !important;
 	}
+
+	// table
+	.el-table {
+		--el-table-header-bg-color: var(--el-fill-color-lighter);
+		--el-table-tr-bg-color: var(--el-bg-color);
+		--el-table-row-hover-bg-color: var(--next-color-hover-rgba);
+	}
+
+	.synrebort-table {
+		:deep(.el-table__header th.el-table__cell) {
+			background-color: var(--el-fill-color-lighter) !important;
+			color: var(--el-text-color-primary) !important;
+		}
+	}
+
 }

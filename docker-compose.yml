@@ -16,7 +16,6 @@ services:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./backend/db_script/db_init.sql:/docker-entrypoint-initdb.d/init.sql
     command: 
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
@@ -57,6 +56,10 @@ services:
     ports:
       - "8100:8100"
     environment:
+      - ENVIRONMENT=prod
+      - SQL_DB_ENABLE=True
+      - AUTO_CREATE_TABLES=True
+      - AUTO_SEED_DATA=True
       - REDIS_URI=redis://redis:6379/4
       - MYSQL_DATABASE_URI=mysql+asyncmy://${MYSQL_USER:-admin}:${MYSQL_PASSWORD:-admin123456}@mysql:3306/${MYSQL_DATABASE:-fastapiwebadmin}?charset=UTF8MB4
       - CELERY_BROKER_URL=redis://redis:6379/5

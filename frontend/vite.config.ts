@@ -1,11 +1,17 @@
 import vue from '@vitejs/plugin-vue';
-import {resolve} from 'path';
-import {defineConfig, loadEnv, ConfigEnv} from 'vite';
-import monacoEditorPlugin from 'vite-plugin-monaco-editor';
+import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { defineConfig, loadEnv, type ConfigEnv } from 'vite';
+import monacoEditorPluginPkg from 'vite-plugin-monaco-editor';
 
-const pathResolve = (dir: string) => {
-  return resolve(__dirname, '.', dir);
-};
+const monacoEditorPlugin =
+  typeof monacoEditorPluginPkg === 'function'
+    ? monacoEditorPluginPkg
+    : (monacoEditorPluginPkg as { default: () => unknown }).default;
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
+const pathResolve = (dir: string) => resolve(__dirname, '.', dir);
 
 const alias: Record<string, string> = {
   '/@': pathResolve('./src/'),
@@ -14,7 +20,7 @@ const alias: Record<string, string> = {
 const viteConfig = defineConfig((mode: ConfigEnv) => {
   const env = loadEnv(mode.mode, process.cwd());
   return {
-    plugins: [vue(), monacoEditorPlugin()],
+    plugins: [vue(), tailwindcss(), monacoEditorPlugin()],
     optimizeDeps: {
       include: [
         'vue',

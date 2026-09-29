@@ -1,9 +1,11 @@
 --index-url https://mirrors.aliyun.com/pypi/simple
 aiofiles==23.1.0
+aiosqlite==0.20.0
 alembic==1.13.1
 anyio==3.6.2
 async-timeout>=4.0.3
 asyncmy==0.2.7
+asyncpg==0.29.0
 celery==5.2.7
 certifi==2022.12.7
 charset-normalizer==3.0.1
@@ -27,6 +29,7 @@ pycryptodomex
 pydantic==2.7.3
 pydantic-settings==2.0.3
 pymysql==1.0.2
+psycopg[binary]==3.1.18
 python-dotenv==1.0.0
 python-jose[cryptography]==3.3.0
 python-multipart>=0.0.9

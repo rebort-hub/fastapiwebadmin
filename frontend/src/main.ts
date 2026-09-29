@@ -7,9 +7,16 @@ import other from '/@/utils/other';
 import ElementPlus from 'element-plus';
 import 'element-plus/dist/index.css';
 import 'splitpanes/dist/splitpanes.css';
+import '/@/theme/tailwind.css';
 import '/@/theme/iconfont/iconfont.css';
 import '/@/theme/index.scss';
 import { initStores } from "/@/stores";
+import { NextLoading } from '/@/utils/loading';
+import { Session } from '/@/utils/storage';
+
+if (Session.get('token') && !window.nextLoading) {
+	NextLoading.start();
+}
 
 async function initApplication() {
 	const app = createApp(App);

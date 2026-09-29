@@ -60,8 +60,7 @@ pre {
   @include default-font-family
 }
 
-/* 主布局样式
-------------------------------- */
+
 .layout-container {
   width: 100%;
   height: 100%;
@@ -94,6 +93,8 @@ pre {
   .layout-header {
     padding: 0 !important;
     height: auto !important;
+    overflow: visible;
+    flex-shrink: 0;
   }
 
   .layout-main {
@@ -103,7 +104,6 @@ pre {
     background-color: var(--next-bg-main-color);
     display: flex;
     flex-direction: column;
-    // 内层 el-scrollbar样式，用于界面高度自适应（main.vue）
     .layout-main-scroll {
       @extend .layout-flex;
       height: 100%;
@@ -117,7 +117,7 @@ pre {
     }
   }
 
-  // 用于界面高度自适应
+
   .layout-padding {
     @extend .layout-pd;
     position: absolute;
@@ -142,7 +142,7 @@ pre {
     }
   }
 
-  // 用于界面高度自适应，主视图区 main 的内边距，用于 iframe
+
   .layout-padding-unset {
     padding: 0 !important;
 
@@ -152,7 +152,7 @@ pre {
     }
   }
 
-  // 用于设置 iframe loading 时的高度（loading 垂直居中显示）
+
   .layout-iframe {
     .el-loading-parent--relative {
       height: 100%;
@@ -167,9 +167,9 @@ pre {
     border-right: 1px solid var(--el-border-color-light, #ebeef5);
   }
 
-  // pc端左侧导航样式
+
   .layout-aside-pc-220 {
-    width: 220px !important;
+    width: 240px !important;
     transition: width 0.3s ease;
   }
 
@@ -183,17 +183,17 @@ pre {
     transition: width 0.3s ease;
   }
 
-  // 手机端左侧导航样式
+
   .layout-aside-mobile {
     position: fixed;
     top: 0;
-    left: -220px;
-    width: 220px;
+    left: -240px;
+    width: 240px;
     z-index: 9999999;
   }
 
   .layout-aside-mobile-close {
-    left: -220px;
+    left: -240px;
     transition: all 0.3s cubic-bezier(0.39, 0.58, 0.57, 1);
   }
 
@@ -229,16 +229,14 @@ pre {
   }
 }
 
-/* element plus 全局样式
-------------------------------- */
+
 .layout-breadcrumb-setting {
   .el-divider {
     background-color: rgb(230, 230, 230);
   }
 }
 
-/* nprogress 进度条跟随主题颜色
-------------------------------- */
+
 #nprogress {
   .bar {
     background: var(--el-color-primary) !important;
@@ -246,8 +244,7 @@ pre {
   }
 }
 
-/* flex 弹性布局
-------------------------------- */
+
 .flex {
   display: flex;
 }
@@ -292,8 +289,7 @@ pre {
   align-items: center;
 }
 
-/* cursor 鼠标形状
-------------------------------- */
+
 // 默认
 .cursor-default {
   cursor: default !important;

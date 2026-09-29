@@ -222,3 +222,18 @@ export const getHexColor = (color: string): string => {
 	ElMessage.warning('输入错误的颜色值');
 	throw new Error('输入错误的颜色值');
 }
+
+
+export function applyPrimaryThemeColor(color: string): string {
+	const hexColor = getHexColor(color);
+	const darkColor = getDarkColor(hexColor, 0.1);
+	document.documentElement.style.setProperty('--el-color-primary-dark-2', `${darkColor}`);
+	document.documentElement.style.setProperty('--el-color-primary', hexColor);
+	for (let i = 1; i <= 9; i++) {
+		document.documentElement.style.setProperty(
+			`--el-color-primary-light-${i}`,
+			`${getLightColor(hexColor, i / 10)}`
+		);
+	}
+	return hexColor;
+}

@@ -10,7 +10,7 @@ from loguru import logger
 from app.shared import g
 from app.shared.constants.codes import CodeEnum
 from app.shared.constants.consts import TEST_USER_INFO, CACHE_DAY
-from app.infrastructure.db import redis_pool
+from app.database import redis_pool
 from app.api.v1.system.menu.model import Menu
 from app.api.v1.system.user.model import User, UserRole
 from app.api.v1.system.login_record.model import UserLoginRecord
@@ -28,6 +28,17 @@ from app.utils.serialize import default_serialize
 
 class UserService:
     """用户类"""
+
+    @staticmethod
+    def _normalize_user_payload(payload: typing.Dict[str, typing.Any]) -> typing.Dict[str, typing.Any]:
+      
+        if payload.get("avatar") is None:
+            payload["avatar"] = ""
+        if payload.get("tags") is None:
+            payload["tags"] = []
+        if payload.get("remarks") is None:
+            payload["remarks"] = ""
+        return payload
 
     @staticmethod
     async def create_login_session(user: typing.Union[User, typing.Dict[str, typing.Any]]) -> typing.Dict[str, typing.Any]:
@@ -145,7 +156,7 @@ class UserService:
         user_info = await User.get_user_by_name(user_params.username)
         if user_info:
             raise ValueError(CodeEnum.USERNAME_OR_EMAIL_IS_REGISTER.msg)
-        payload = user_params.model_dump()
+        payload = UserService._normalize_user_payload(user_params.model_dump())
         role_ids = payload.pop("roles", None) or []
         user = await User.create(payload)
         user_id = user.id if hasattr(user, "id") else user.get("id")
@@ -202,7 +213,7 @@ class UserService:
             else:
                 params.password = user_info['password']
                 
-        payload = params.model_dump()
+        payload = UserService._normalize_user_payload(params.model_dump())
         role_ids = payload.pop("roles", None)
         if role_ids is None:
             role_ids = []

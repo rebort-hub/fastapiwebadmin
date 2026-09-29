@@ -37,12 +37,12 @@
 /* Form 表单
 ------------------------------- */
 .el-form {
-  // 用于修改弹窗时表单内容间隔太大问题，如系统设置的新增菜单弹窗里的表单内容
+
   .el-form-item:last-of-type {
     margin-bottom: 0 !important;
   }
 
-  // 修复行内表单最后一个 el-form-item 位置下移问题
+
   &.el-form--inline {
     .el-form-item--large.el-form-item:last-of-type {
       margin-bottom: 22px !important;
@@ -59,8 +59,7 @@
   }
 }
 
-/* Alert 警告
-------------------------------- */
+
 .el-alert {
   border: 1px solid;
 }
@@ -87,7 +86,7 @@
 // 默认样式修改
 .el-menu {
   border-right: none !important;
-  width: 220px;
+  width: 240px;
 }
 
 .el-menu-item {
@@ -120,6 +119,17 @@
 .el-menu-item .fa,
 .el-sub-menu .fa {
   @include generalIcon;
+}
+
+.layout-aside .el-menu {
+  .el-icon,
+  .svg-icon,
+  i.el-icon {
+    font-size: 18px !important;
+    width: 20px !important;
+    min-width: 20px;
+    margin-right: 8px;
+  }
 }
 
 // 水平菜单、横向菜单高亮 背景色，鼠标 hover 时，有子级菜单的背景色

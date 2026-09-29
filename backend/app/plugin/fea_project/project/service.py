@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 # @author: rebort
 from sqlalchemy import select
 from sqlalchemy.orm import aliased
@@ -14,7 +14,7 @@ class ProjectService:
     @staticmethod
     async def list(params: ProjectQuery):
         """获取项目列表"""
-        q = [ProjectInfo.enabled_flag == 1]
+        q = [ProjectInfo.enabled_flag.is_(True)]
         if params.name:
             q.append(ProjectInfo.name.like(f'%{params.name}%'))
         
@@ -36,7 +36,7 @@ class ProjectService:
         # 检查项目名称是否已存在
         stmt = select(ProjectInfo).where(
             ProjectInfo.name == params.name,
-            ProjectInfo.enabled_flag == 1
+            ProjectInfo.enabled_flag.is_(True)
         )
         if params.id:
             stmt = stmt.where(ProjectInfo.id != params.id)
@@ -54,7 +54,7 @@ class ProjectService:
         # 检查是否有关联的模块
         stmt = select(ModuleInfo).where(
             ModuleInfo.project_id == params.id,
-            ModuleInfo.enabled_flag == 1
+            ModuleInfo.enabled_flag.is_(True)
         )
         modules = await ModuleInfo.get_result(stmt)
         if modules:

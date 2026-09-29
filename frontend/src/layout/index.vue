@@ -9,8 +9,9 @@ import {storeToRefs} from "/@/stores";
 import {useThemeConfig} from '/@/stores/themeConfig';
 import {Local} from '/@/utils/storage';
 import mittBus from '/@/utils/mitt';
+import {initLayoutChangeFun} from '/@/layout/navBars/topBar/settings/index';
 
-// 引入组件
+
 const layouts = {
   defaults: defineAsyncComponent(() => import('/@/layout/main/defaults.vue')),
   classic: defineAsyncComponent(() => import('/@/layout/main/classic.vue')),
@@ -18,33 +19,42 @@ const layouts = {
   columns: defineAsyncComponent(() => import('/@/layout/main/columns.vue')),
 };
 
-// 定义变量内容
+
 const storesThemeConfig = useThemeConfig();
 const {themeConfig} = storeToRefs(storesThemeConfig);
 
-// 窗口大小改变时(适配移动端)
+
 const onLayoutResize = () => {
   if (!Local.get('oldLayout')) Local.set('oldLayout', themeConfig.value.layout);
   const clientWidth = document.body.clientWidth;
   if (clientWidth < 1000) {
     themeConfig.value.isCollapse = false;
+    themeConfig.value.layout = 'defaults';
+    initLayoutChangeFun();
     mittBus.emit('layoutMobileResize', {
       layout: 'defaults',
       clientWidth,
     });
   } else {
+    const layout = Local.get('oldLayout') ? Local.get('oldLayout') : themeConfig.value.layout;
+    themeConfig.value.layout = layout;
+    initLayoutChangeFun();
     mittBus.emit('layoutMobileResize', {
-      layout: Local.get('oldLayout') ? Local.get('oldLayout') : themeConfig.value.layout,
+      layout,
       clientWidth,
     });
   }
 };
-// 页面加载前
+
 onBeforeMount(() => {
+  if (!Local.get('frequency')) {
+    initLayoutChangeFun();
+    Local.set('frequency', 1);
+  }
   onLayoutResize();
   window.addEventListener('resize', onLayoutResize);
 });
-// 页面卸载时
+
 onUnmounted(() => {
   window.removeEventListener('resize', onLayoutResize);
 });

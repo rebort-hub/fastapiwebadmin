@@ -11,7 +11,7 @@ from loguru import logger
 
 from app.config.setting import settings
 from app.shared.constants.consts import TEST_USER_INFO
-from app.infrastructure.db import redis_pool
+from app.database import redis_pool
 from app.utils.context import AccessToken, FastApiRequest
 
 

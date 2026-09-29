@@ -64,8 +64,17 @@ def init_exception(app: FastAPI):
 
     @app.exception_handler(IntegrityError)
     async def integrity_error_handler(request: Request, exc: IntegrityError):
-        """ 添加/更新的数据与数据库中数据冲突 """
-        text = f"添加/更新的数据与数据库中数据冲突!"
+        """ 数据库约束冲突 """
+        orig = getattr(exc, "orig", None)
+        orig_name = type(orig).__name__ if orig else ""
+        if "NotNullViolation" in orig_name:
+            text = "必填字段缺失或提交数据不完整，请检查后重试"
+        elif "UniqueViolation" in orig_name or "Duplicate" in orig_name:
+            text = "数据已存在，请勿重复添加"
+        elif "ForeignKeyViolation" in orig_name:
+            text = "关联数据不存在或已被删除，请刷新后重试"
+        else:
+            text = "添加/更新的数据与数据库约束冲突"
         logger.warning(f"{text}\nURL:{request.method}-{request.url}\nHeaders:{request.headers}\nerror:{exc.orig}")
         return await HttpResponse.resp_400(msg=text)
 
@@ -101,11 +110,17 @@ def init_exception(app: FastAPI):
         return await HttpResponse.resp_400(msg=text)
 
     @app.exception_handler(ParameterError)
-    async def all_exception_handler(request: Request, exc: ParameterError):
+    async def parameter_error_handler(request: Request, exc: ParameterError):
         """ 参数错误 """
-        logger.error(
-            f"参数错误\n{request.method}URL:{request.url}\nHeaders:{request.headers}\n{traceback.format_exc()}")
+        logger.warning(
+            f"参数错误: {exc.msg}\nURL:{request.method}-{request.url}\nHeaders:{request.headers}")
         return await HttpResponse.success(code=exc.code, msg=exc.msg)
+
+    @app.exception_handler(ValueError)
+    async def value_error_handler(request: Request, exc: ValueError):
+        """ 业务校验错误 """
+        logger.warning(f"业务校验失败: {exc}\nURL:{request.method}-{request.url}\nHeaders:{request.headers}")
+        return await HttpResponse.success(code=CodeEnum.PARTNER_CODE_FAIL.code, msg=str(exc))
 
     @app.exception_handler(Exception)
     async def all_exception_handler(request: Request, exc: Exception):

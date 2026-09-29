@@ -122,8 +122,5 @@ def _get_cli():
     return cli
 
 
-app = create_app()
-
-
 if __name__ == "__main__":
     _get_cli()()

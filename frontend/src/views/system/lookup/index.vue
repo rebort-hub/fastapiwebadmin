@@ -1,8 +1,8 @@
 <template>
   <div class="system-user-container app-container">
     <el-card>
-      <div class="system-user-search mb15">
-        <el-input v-model="state.listQuery.code" placeholder="请输入编码查询" style="max-width: 180px"></el-input>
+      <div class="list-page-toolbar">
+        <el-input v-model="state.listQuery.code" placeholder="请输入编码查询"></el-input>
         <el-button type="primary" class="ml10" @click="search">
           查询
         </el-button>
@@ -158,6 +158,7 @@ import {h, nextTick, onMounted, reactive, ref} from 'vue';
 import {ElButton, ElMessage, ElMessageBox} from 'element-plus';
 import {useLookupApi} from '/@/api/useSystemApi/lookup';
 import {formatLookup} from "/@/utils/lookup";
+import { renderTableActions } from '/@/utils/tableRender';
 
 
 const lookupFormRef = ref();
@@ -182,29 +183,16 @@ const state = reactive({
     {key: 'creation_date', label: '创建时间', width: '150', align: 'center', show: true},
     {key: 'created_by_name', label: '创建人', width: '', align: 'center', show: true},
     {
-      label: '操作', columnType: 'string', fixed: 'left', align: 'center', width: '220',
-      render: (row: any) => h("div", null, [
-        h(ElButton, {
-          type: "success",
-          onClick: () => {
-            onOpenSaveOrUpdateLookupValuePage(row)
-          }
-        }, () => '字典管理'),
-
-        h(ElButton, {
-          type: "primary",
-          onClick: () => {
-            onOpenSaveOrUpdateLookup("update", row)
-          }
-        }, () => '编辑'),
-
-        h(ElButton, {
-          type: "danger",
-          onClick: () => {
-            deleted(row)
-          }
-        }, () => '删除')
-      ])
+      label: '操作',
+      fixed: 'right',
+      align: 'center',
+      minWidth: 260,
+      render: (row: any) =>
+        renderTableActions([
+          { label: '字典管理', type: 'success', onClick: () => onOpenSaveOrUpdateLookupValuePage(row) },
+          { label: '编辑', onClick: () => onOpenSaveOrUpdateLookup('update', row) },
+          { label: '删除', type: 'danger', onClick: () => deleted(row) },
+        ]),
     },
   ],
   // list

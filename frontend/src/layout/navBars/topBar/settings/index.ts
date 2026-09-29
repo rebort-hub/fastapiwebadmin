@@ -1,26 +1,18 @@
 import {Local} from '/@/utils/storage';
 import {useThemeConfig} from "/@/stores/themeConfig";
-import {storeToRefs} from "pinia";
-import {computed, nextTick} from "vue";
-import {getDarkColor, getHexColor, getLightColor} from "/@/utils/theme";
+import {nextTick} from "vue";
+import {getLightColor, applyPrimaryThemeColor} from "/@/utils/theme";
+import {applyDarkTopBarColors, applyLightTopBarColors as applyLightTopBarCss} from "/@/utils/themeTopBar";
 import mittBus from "/@/utils/mitt";
 import Watermark from "/@/utils/watermark";
 import {verifyAndSpace} from "/@/utils/toolsValidate";
 import {copyText} from "/@/utils";
 
-
-export const storesThemeConfig = useThemeConfig();
-export const {themeConfig}: { themeConfig: RefType<any> } = storeToRefs(storesThemeConfig);
-
-
-// 获取布局配置信息
-export const getThemeConfig = computed(() => {
-	return themeConfig.value;
-});
+const config = () => useThemeConfig().themeConfig;
 // 存储布局配置
 // export const setLocalThemeConfig = () => {
 // 	Local.remove('themeConfig');
-// 	Local.set('themeConfig', getThemeConfig.value);
+// 	Local.set('themeConfig', config());
 // };
 // 存储布局配置全局主题样式（html根标签）
 // export const setLocalThemeConfigStyle = () => {
@@ -37,25 +29,31 @@ export const setDispatchThemeConfig = () => {
 
 // 1、全局主题
 export const onColorPickerChange = (color?: string) => {
-	if (!color) return "";
-	const hexColor = getHexColor(color)
-	getThemeConfig.value.primary = hexColor;
-	const darkColor = getDarkColor(hexColor, 0.1);
-	// 颜色加深
-	document.documentElement.style.setProperty('--el-color-primary-dark-2', `${darkColor}`);
-	document.documentElement.style.setProperty('--el-color-primary', getThemeConfig.value.primary);
-	// 颜色变浅
-	for (let i = 1; i <= 9; i++) {
-		document.documentElement.style.setProperty(`--el-color-primary-light-${i}`, `${getLightColor(getThemeConfig.value.primary, i / 10)}`);
+	if (!color) {
+		color = config().primary;
 	}
+	const hexColor = applyPrimaryThemeColor(color);
+	config().primary = hexColor;
 	setDispatchThemeConfig();
 };
 
+const applyLightTopBarColors = () => {
+	applyLightTopBarCss(config().topBar, config().topBarColor);
+};
+
+export {applyDarkTopBarColors};
+
 // 2、菜单 / 顶栏
 export const onBgColorPickerChange = (bg: string) => {
-	document.documentElement.style.setProperty(`--next-bg-${bg}`, themeConfig.value[bg]);
+	if (config().isIsDark && (bg === 'topBar' || bg === 'topBarColor')) {
+		applyDarkTopBarColors();
+		onTopBarGradualChange();
+		setDispatchThemeConfig();
+		return;
+	}
+	document.documentElement.style.setProperty(`--next-bg-${bg}`, config()[bg]);
 	if (bg === 'menuBar') {
-		document.documentElement.style.setProperty(`--next-bg-menuBar-light-1`, getLightColor(getThemeConfig.value.menuBar, 0.05));
+		document.documentElement.style.setProperty(`--next-bg-menuBar-light-1`, getLightColor(config().menuBar, 0.05));
 	}
 	onTopBarGradualChange();
 	onMenuBarGradualChange();
@@ -64,15 +62,15 @@ export const onBgColorPickerChange = (bg: string) => {
 };
 // 2、菜单 / 顶栏 --> 顶栏背景渐变
 export const onTopBarGradualChange = () => {
-	setGraduaFun('.layout-navbars-breadcrumb-index', getThemeConfig.value.isTopBarColorGradual, getThemeConfig.value.topBar);
+	setGraduaFun('.layout-navbars-breadcrumb-index', config().isTopBarColorGradual, config().topBar);
 };
 // 2、菜单 / 顶栏 --> 菜单背景渐变
 export const onMenuBarGradualChange = () => {
-	setGraduaFun('.layout-container .el-aside', getThemeConfig.value.isMenuBarColorGradual, getThemeConfig.value.menuBar);
+	setGraduaFun('.layout-container .el-aside', config().isMenuBarColorGradual, config().menuBar);
 };
 // 2、菜单 / 顶栏 --> 分栏菜单背景渐变
 export const onColumnsMenuBarGradualChange = () => {
-	setGraduaFun('.layout-container .layout-columns-aside', getThemeConfig.value.isColumnsMenuBarColorGradual, getThemeConfig.value.columnsMenuBar);
+	setGraduaFun('.layout-container .layout-columns-aside', config().isColumnsMenuBarColorGradual, config().columnsMenuBar);
 };
 // 2、菜单 / 顶栏 --> 背景渐变函数
 export const setGraduaFun = (el: any, bool: boolean, color: string) => {
@@ -94,24 +92,24 @@ export const onThemeConfigChange = () => {
 };
 // 3、界面设置 --> 固定 Header
 export const onIsFixedHeaderChange = () => {
-	getThemeConfig.value.isFixedHeaderChange = getThemeConfig.value.isFixedHeader ? false : true;
+	config().isFixedHeaderChange = config().isFixedHeader ? false : true;
 	setLocalThemeConfig();
 };
 // 3、界面设置 --> 经典布局分割菜单
 export const onClassicSplitMenuChange = () => {
-	getThemeConfig.value.isBreadcrumb = false;
+	config().isBreadcrumb = false;
 	setLocalThemeConfig();
 	mittBus.emit('getBreadcrumbIndexSetFilterRoutes');
 };
 // 4、界面显示 --> 侧边栏 Logo
 export const onIsShowLogoChange = () => {
-	getThemeConfig.value.isShowLogoChange = getThemeConfig.value.isShowLogo ? false : true;
+	config().isShowLogoChange = config().isShowLogo ? false : true;
 	setLocalThemeConfig();
 };
 // 4、界面显示 --> 面包屑 Breadcrumb
 export const onIsBreadcrumbChange = () => {
-	if (getThemeConfig.value.layout === 'classic') {
-		getThemeConfig.value.isClassicSplitMenu = false;
+	if (config().layout === 'classic') {
+		config().isClassicSplitMenu = false;
 	}
 	setLocalThemeConfig();
 };
@@ -128,12 +126,12 @@ export const onShareTagsViewChange = () => {
 // 4、界面显示 --> 灰色模式/色弱模式
 export const onAddFilterChange = (attr: string) => {
 	if (attr === 'grayscale') {
-		if (getThemeConfig.value.isGrayscale) getThemeConfig.value.isInvert = false;
+		if (config().isGrayscale) config().isInvert = false;
 	} else {
-		if (getThemeConfig.value.isInvert) getThemeConfig.value.isGrayscale = false;
+		if (config().isInvert) config().isGrayscale = false;
 	}
 	const cssAttr =
-		attr === 'grayscale' ? `grayscale(${getThemeConfig.value.isGrayscale ? 1 : 0})` : `invert(${getThemeConfig.value.isInvert ? '80%' : '0%'})`;
+		attr === 'grayscale' ? `grayscale(${config().isGrayscale ? 1 : 0})` : `invert(${config().isInvert ? '80%' : '0%'})`;
 	const appEle = document.body;
 	appEle.setAttribute('style', `filter: ${cssAttr}`);
 	setLocalThemeConfig();
@@ -141,23 +139,23 @@ export const onAddFilterChange = (attr: string) => {
 
 // 4、界面显示 --> 开启水印
 export const onWartermarkChange = () => {
-	getThemeConfig.value.isWartermark ? Watermark.set(getThemeConfig.value.wartermarkText) : Watermark.del();
+	config().isWartermark ? Watermark.set(config().wartermarkText) : Watermark.del();
 	setLocalThemeConfig();
 };
 // 4、界面显示 --> 水印文案
 export const onWartermarkTextInput = (val: any) => {
-	getThemeConfig.value.wartermarkText = verifyAndSpace(val);
-	if (getThemeConfig.value.wartermarkText === '') return false;
-	if (getThemeConfig.value.isWartermark) Watermark.set(getThemeConfig.value.wartermarkText);
+	config().wartermarkText = verifyAndSpace(val);
+	if (config().wartermarkText === '') return false;
+	if (config().isWartermark) Watermark.set(config().wartermarkText);
 	setLocalThemeConfig();
 };
 // 5、布局切换
 export const onSetLayout = (layout: string) => {
 	Local.set('oldLayout', layout);
-	if (getThemeConfig.value.layout === layout) return false;
-	if (layout === 'transverse') getThemeConfig.value.isCollapse = false;
-	getThemeConfig.value.layout = layout;
-	// getThemeConfig.value.isDrawer = false;
+	if (config().layout === layout) return false;
+	if (layout === 'transverse') config().isCollapse = false;
+	config().layout = layout;
+	// config().isDrawer = false;
 	initLayoutChangeFun();
 };
 // 设置布局切换函数
@@ -172,19 +170,19 @@ export const initLayoutChangeFun = () => {
 };
 // 关闭弹窗时，初始化变量。变量用于处理 layoutScrollbarRef.value.update() 更新滚动条高度
 export const onDrawerClose = () => {
-	getThemeConfig.value.isFixedHeaderChange = false;
-	getThemeConfig.value.isShowLogoChange = false;
-	getThemeConfig.value.isDrawer = false;
+	config().isFixedHeaderChange = false;
+	config().isShowLogoChange = false;
+	config().isDrawer = false;
 	setLocalThemeConfig();
 };
 // 布局配置弹窗打开
 export const openDrawer = () => {
-	getThemeConfig.value.isDrawer = true;
+	config().isDrawer = true;
 };
 // 存储布局配置
 export const setLocalThemeConfig = () => {
 	Local.remove('themeConfig');
-	Local.set('themeConfig', getThemeConfig.value);
+	Local.set('themeConfig', config());
 };
 // 存储布局配置全局主题样式（html根标签）
 export const setLocalThemeConfigStyle = () => {
@@ -195,7 +193,7 @@ export const onCopyConfigClick = () => {
 	let copyThemeConfig = Local.get('themeConfig');
 	copyThemeConfig.isDrawer = false;
 	copyText(JSON.stringify(copyThemeConfig)).then(() => {
-		getThemeConfig.value.isDrawer = false;
+		config().isDrawer = false;
 	});
 };
 // 一键恢复默认
@@ -226,11 +224,14 @@ export const onAddDarkChange = (theme?: string) => {
 	switch (theme) {
 		case 'dark':
 			body.setAttribute('data-theme', 'dark');
-			getThemeConfig.value.isIsDark = true
+			config().isIsDark = true;
+			applyDarkTopBarColors();
 			break;
 		default:
 			body.setAttribute('data-theme', '');
-			getThemeConfig.value.isIsDark = false;
+			config().isIsDark = false;
+			applyLightTopBarColors();
 	}
-	setDispatchThemeConfig()
+	onTopBarGradualChange();
+	setDispatchThemeConfig();
 };

@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 # @author: rebort
 from sqlalchemy import select
 from sqlalchemy.orm import aliased
@@ -64,7 +64,7 @@ class DepartmentService:
         # 检查是否有用户关联
         stmt = select(User).where(
             User.dept_id == params.id,
-            User.enabled_flag == 1
+            User.enabled_flag.is_(True)
         )
         users = await User.get_result(stmt)
         if users:

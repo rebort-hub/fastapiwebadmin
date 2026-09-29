@@ -101,8 +101,13 @@ onUnmounted(() => {
 <style scoped lang="scss">
 .layout-navbars-breadcrumb-index {
   height: 50px;
+  min-height: 50px;
   display: flex;
   align-items: center;
+  overflow: visible;
+  position: relative;
+  z-index: 6;
+  box-sizing: border-box;
   background: var(--next-bg-topBar);
   border-bottom: 1px solid var(--next-border-color-light);
 }

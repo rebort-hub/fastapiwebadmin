@@ -2,7 +2,7 @@
   <el-config-provider :size="getGlobalComponentSize" :locale="zhCn">
     <router-view v-show="setLockScreen"/>
     <LockScreen v-if="themeConfig.isLockScreen"/>
-    <Settings ref="settingsRef" v-show="setLockScreen"/>
+    <Settings v-if="settingsMounted" ref="settingsRef" v-show="setLockScreen"/>
     <CloseFull v-if="!themeConfig.isLockScreen"/>
     <Upgrade v-if="getVersion"/>
   </el-config-provider>
@@ -17,8 +17,11 @@ import { useTagsViewRoutes } from '/@/stores/tagsViewRoutes';
 import { useThemeConfig } from '/@/stores/themeConfig';
 import other from '/@/utils/other';
 import { Local, Session } from '/@/utils/storage';
+import { applyPrimaryThemeColor } from '/@/utils/theme';
 import mittBus from '/@/utils/mitt';
 import setIntroduction from '/@/utils/setIconfont';
+import { syncDocumentThemeMode } from '/@/utils/themeTopBar';
+import { initThemeStylesOnBoot } from '/@/utils/initThemeStyles';
 import LockScreen from "/@/layout/lockScreen/index.vue"
 
 defineOptions({ name: 'App' })
@@ -31,6 +34,7 @@ const Upgrade = defineAsyncComponent(() => import('/@/layout/upgrade/index.vue')
 
 // 定义变量内容
 const settingsRef = ref();
+const settingsMounted = ref(false);
 const route = useRoute();
 const stores = useTagsViewRoutes();
 const storesThemeConfig = useThemeConfig();
@@ -67,13 +71,43 @@ onMounted(() => {
   nextTick(() => {
     // 监听布局配'置弹窗点击打开
     mittBus.on('openSettingsDrawer', () => {
-      settingsRef.value.openDrawer();
+      if (!settingsMounted.value) settingsMounted.value = true;
+      nextTick(() => settingsRef.value?.openDrawer());
     });
     // 获取缓存中的布局配置
     if (Local.get('themeConfig')) {
-      storesThemeConfig.setThemeConfig({ themeConfig: Local.get('themeConfig') });
-      document.documentElement.style.cssText = Local.get('themeConfigStyle');
+      const cached = Local.get('themeConfig') as Record<string, unknown>;
+      let patched = false;
+      if (cached.globalComponentSize === 'small') {
+        cached.globalComponentSize = 'default';
+        patched = true;
+      }
+      if (cached.primary === '#409eff') {
+        cached.primary = '#5D87FF';
+        patched = true;
+      }
+      if (patched) {
+        Local.set('themeConfig', cached);
+      }
+      storesThemeConfig.setThemeConfig({ themeConfig: cached });
+      if (Local.get('themeConfigStyle')) {
+        document.documentElement.style.cssText = Local.get('themeConfigStyle');
+      }
+      const primary = applyPrimaryThemeColor((cached.primary as string) || '#5D87FF');
+      themeConfig.value.primary = primary;
+      Local.set('themeConfig', { ...cached, primary });
+      syncDocumentThemeMode(
+        themeConfig.value.isIsDark,
+        themeConfig.value.topBar,
+        themeConfig.value.topBarColor,
+      );
+    } else {
+      themeConfig.value.primary = applyPrimaryThemeColor(themeConfig.value.primary || '#5D87FF');
+      if (themeConfig.value.isIsDark) {
+        syncDocumentThemeMode(true, themeConfig.value.topBar, themeConfig.value.topBarColor);
+      }
     }
+    initThemeStylesOnBoot(themeConfig.value);
     // 获取缓存中的全屏配置
     if (Session.get('isTagsViewCurrenFull')) {
       stores.setCurrenFullscreen(Session.get('isTagsViewCurrenFull'));

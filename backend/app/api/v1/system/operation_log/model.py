@@ -1,12 +1,12 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 from sqlalchemy import Column, Integer, String, Text, select
 
 from app.api.v1.system.operation_log.schema import OperationLogQuery
-from app.orm.base import Base
+from app.models.base import Base
 
 
 class OperationLog(Base):
-    __tablename__ = "operation_log"
+    __tablename__ = "sys_operation_log"
 
     user_id = Column(Integer, nullable=True, comment="操作用户ID", index=True)
     username = Column(String(64), nullable=True, comment="操作用户名")
@@ -25,7 +25,7 @@ class OperationLog(Base):
 
     @classmethod
     async def get_list(cls, params: OperationLogQuery):
-        q = [cls.enabled_flag == 1]
+        q = [cls.enabled_flag.is_(True)]
         if params.username:
             q.append(cls.username.like(f"%{params.username}%"))
         if params.request_path:

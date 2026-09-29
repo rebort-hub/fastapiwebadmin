@@ -14,10 +14,11 @@ from app.config.setting import settings
 from app.core.discover import get_dynamic_router
 from app.shared import g
 from app.shared.constants.consts import CACHE_DAY, TEST_USER_INFO
-from app.infrastructure.db import redis_pool
-from app.shared.exceptions import AccessTokenFail
-from app.bootstrap.exception_handlers import init_exception
-from app.bootstrap.limiter import init_limiter
+from app.database import redis_pool
+from app.shared.constants.codes import CodeEnum
+from app.shared.exceptions import AccessTokenFail, MyBaseException
+from app.core.exception import init_exception
+from app.core.limiter import init_limiter
 from app.scripts.initialize import InitializeData
 from app.utils.common import get_str_uuid
 from app.utils.context import AccessToken
@@ -103,7 +104,14 @@ def register_middlewares(app: FastAPI) -> None:
             await _login_verification(request)
         except AccessTokenFail as err:
             return await HttpResponse.success(code=err.code, msg=err.msg)
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except ValueError as exc:
+            logger.warning(f"业务校验失败: {exc}")
+            return await HttpResponse.success(code=CodeEnum.PARTNER_CODE_FAIL.code, msg=str(exc))
+        except MyBaseException as exc:
+            logger.warning(f"{exc.msg}:{exc.code}")
+            return await HttpResponse.success(code=exc.code, msg=exc.msg)
         response.headers["X-request-id"] = g.trace_id
         logger.info(f"请求耗时: {time.time() - start_time:.3f}s")
         return response

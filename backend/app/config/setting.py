@@ -15,7 +15,7 @@ from app.shared.enums import EnvironmentEnum
 from app.config.path_conf import BASE_DIR, ENV_DIR, FILES_DIR, LOG_DIR, STATIC_DIR
 
 project_desc = """
-    🎉 fastapiwebadmin 接口文档汇总 🎉
+    🎉 fastapiwebadmin 接口文档 🎉
     ✨ 账号: admin ✨
     ✨ 密码: 123456 ✨
     ✨ 权限(scopes): admin ✨
@@ -182,7 +182,6 @@ class Settings(BaseSettings):
     SQL_DB_ENABLE: bool = True
     AUTO_CREATE_TABLES: bool = True
     AUTO_SEED_DATA: bool = True
-    SEED_SQL_FILE: str = str(BASE_DIR / "db_script" / "db_init.sql")
     DATABASE_TYPE: Literal["mysql", "postgres", "sqlite"] = "mysql"
     DATABASE_HOST: str = "localhost"
     DATABASE_PORT: int = 3306

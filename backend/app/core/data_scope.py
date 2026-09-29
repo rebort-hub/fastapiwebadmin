@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """数据权限范围过滤。"""
 
 from __future__ import annotations
@@ -168,7 +168,7 @@ class DataScopeFilter:
 
         if self.accessible_dept_ids:
             user_subq = select(User.id).where(
-                User.enabled_flag == 1,
+                User.enabled_flag.is_(True),
                 User.dept_id.in_(list(self.accessible_dept_ids)),
             )
             return or_(user_id_column == self.current_user_id, user_id_column.in_(user_subq))
@@ -185,7 +185,7 @@ class DataScopeFilter:
         created_by = getattr(model, "created_by")
         if self.accessible_dept_ids:
             user_subq = select(User.id).where(
-                User.enabled_flag == 1,
+                User.enabled_flag.is_(True),
                 User.dept_id.in_(list(self.accessible_dept_ids)),
             )
             return or_(created_by == self.current_user_id, created_by.in_(user_subq))
